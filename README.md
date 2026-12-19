@@ -1,30 +1,17 @@
-# MuseHub Android APK Project (Capacitor + GitHub Actions)
+# MuseHub Android APK Project (v1.5.0)
 
-Paket proyek ini membungkus aplikasi web **MuseHub** (`www/index.html`) menjadi aplikasi Android (`.apk`) secara otomatis melalui **GitHub Actions** — tanpa perlu menginstal Android Studio di laptop/PC.
+Proyek Capacitor + GitHub Actions untuk membangun `MuseHub-v1.5.0.apk` tanpa perlu menginstal Android Studio di laptop.
 
-## Cara Build `.apk` Otomatis di GitHub (Gratis)
+## Fitur Baru v1.5.0
+- **Tab Browser Multi-Akun**: Login ke halaman web **Muse** dan AI lain (Gemini, ChatGPT, Claude, DeepSeek, Grok, Perplexity) langsung dari dalam aplikasi.
+- **Native Chrome Custom Tab (`@capacitor/browser`)**: Tombol **Buka In-App** membuka sesi login di Chrome Custom Tab Android agar cookie & login Google/Muse tersimpan aman (mengatasi blokir *iframe* dari situs besar).
+- **Status Per-Akun**: Simpan URL login web per akun dan tandai status **Web Login** yang langsung tampil di kartu akun beranda.
+- **100% Self-Contained UI**: Seluruh CSS, ikon SVG, dan grafik tertanam langsung di `www/index.html` tanpa bergantung pada CDN eksternal.
 
-1. Ekstrak file ZIP ini di komputer atau HP Anda.
-2. Buat repositori baru di [GitHub](https://github.com/new) (boleh **Private** maupun **Public**).
-3. Unggah **semua file dan folder** hasil ekstrak (termasuk folder `.github/workflows/build-apk.yml` dan `www/index.html`) ke repositori tersebut.
-   > **Tips:** Jika mengunggah lewat browser, pastikan folder `.github/workflows/build-apk.yml` ikut terunggah, atau buat file `.github/workflows/build-apk.yml` langsung di GitHub lalu tempel isinya.
-4. Buka tab **Actions** di repositori GitHub Anda.
-5. Pilih workflow **Build MuseHub Android APK** (jika belum berjalan otomatis, klik **Run workflow**).
-6. Tunggu ±2–3 menit sampai status berubah menjadi centang hijau (✓).
-7. Klik hasil build yang selesai, gulir ke bagian **Artifacts**, lalu unduh **MuseHub-Android-APK**.
-8. Ekstrak file ZIP artifact tersebut di HP Android Anda dan instal `MuseHub-v1.3.0.apk`. *(Aktifkan izin "Instal dari sumber tidak dikenal" jika diminta Android).*
+## Cara Build APK di GitHub Actions
+1. Ekstrak seluruh isi ZIP ini ke repositori GitHub Anda (timpa file lama termasuk `package.json`, `www/index.html`, dan `.github/workflows/build-apk.yml`).
+2. Buka tab **Actions** → pilih **Build MuseHub Android APK** → klik **Run workflow**.
+3. Setelah selesai, unduh artifact **MuseHub-Android-APK** (`MuseHub-v1.5.0.apk`) dan pasang di HP Android Anda.
 
-## Cara Update Tampilan / Fitur di Masa Depan
-
-- Cukup ganti file `www/index.html` dengan versi terbaru, lalu commit ke branch `main`. GitHub Actions akan otomatis membangun ulang `.apk` baru untuk Anda.
-
-## Build Lokal (Opsional jika punya Node.js & Android SDK)
-
-```bash
-npm install
-npx cap add android
-npx cap sync android
-cd android && ./gradlew assembleDebug
-```
-
-File `.apk` akan muncul di `android/app/build/outputs/apk/debug/app-debug.apk`.
+## Catatan Keamanan
+- Jangan memasukkan kata sandi Muse ke situs pihak ketiga tidak resmi. Gunakan URL resmi Muse atau Chrome Custom Tab (**Buka In-App**) saat login.

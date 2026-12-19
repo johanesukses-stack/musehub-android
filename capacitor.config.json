@@ -7,5 +7,10 @@
   },
   "android": {
     "backgroundColor": "#090b12"
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
   }
 }

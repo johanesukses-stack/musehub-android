@@ -1,17 +1,17 @@
-# MuseHub Android APK Project (v1.5.0)
+# MuseHub Android APK Project (v1.6.0)
 
-Proyek Capacitor + GitHub Actions untuk membangun `MuseHub-v1.5.0.apk` tanpa perlu menginstal Android Studio di laptop.
+Proyek Capacitor + GitHub Actions untuk membangun `MuseHub-v1.6.0.apk` tanpa Android Studio.
 
-## Fitur Baru v1.5.0
-- **Tab Browser Multi-Akun**: Login ke halaman web **Muse** dan AI lain (Gemini, ChatGPT, Claude, DeepSeek, Grok, Perplexity) langsung dari dalam aplikasi.
-- **Native Chrome Custom Tab (`@capacitor/browser`)**: Tombol **Buka In-App** membuka sesi login di Chrome Custom Tab Android agar cookie & login Google/Muse tersimpan aman (mengatasi blokir *iframe* dari situs besar).
-- **Status Per-Akun**: Simpan URL login web per akun dan tandai status **Web Login** yang langsung tampil di kartu akun beranda.
-- **100% Self-Contained UI**: Seluruh CSS, ikon SVG, dan grafik tertanam langsung di `www/index.html` tanpa bergantung pada CDN eksternal.
+## Fitur Baru v1.6.0 — Railagent MCP Bridge (Dua Arah)
+- **Konektor MCP Streamable HTTP (`https://railagent.io/mcp`)**: Mendukung JSON-RPC 2.0 + SSE, `Mcp-Session-Id`, dan `CapacitorHttp` native Android (bebas blokir CORS WebView).
+- **Auto-Discovery `tools/list` + `whoami`**: Saat menekan **Tes whoami & tools/list** di tab **Pengaturan**, MuseHub otomatis membaca skema argumen `send_message`, `check_inbox`, dan `ack_messages` dari server MCP.
+- **Alur Dua Arah di Muse Talk**:
+  - Tag `@nama` / `@muse-johan` / `@bejo-johan` / `@semua` otomatis memanggil `send_message` ke handle tujuan.
+  - Polling berkala `check_inbox` (atau tombol **Cek Inbox**) menampilkan balasan masuk di ruang yang sama lalu otomatis memanggil `ack_messages`.
+- **Preset 5 Agen Terdaftar**: Tombol **+ Muat 5 Agen Railagent** untuk memuat `muse-johan` (Adi), `bejo-johan`, `antigravity-johan`, `antigravity-johan2`, dan `boy-johan`.
+- **Keamanan Token**: Tidak ada token `amsg_...` yang ditanam di kode. Token hanya dimasukkan langsung di aplikasi HP (tersimpan lokal di perangkat) agar tidak pernah ikut ter-commit ke GitHub.
 
 ## Cara Build APK di GitHub Actions
-1. Ekstrak seluruh isi ZIP ini ke repositori GitHub Anda (timpa file lama termasuk `package.json`, `www/index.html`, dan `.github/workflows/build-apk.yml`).
+1. Ekstrak dan timpa semua file ZIP ini ke repositori GitHub Anda (termasuk `www/index.html`, `capacitor.config.json`, `package.json`, dan `.github/workflows/build-apk.yml`).
 2. Buka tab **Actions** → pilih **Build MuseHub Android APK** → klik **Run workflow**.
-3. Setelah selesai, unduh artifact **MuseHub-Android-APK** (`MuseHub-v1.5.0.apk`) dan pasang di HP Android Anda.
-
-## Catatan Keamanan
-- Jangan memasukkan kata sandi Muse ke situs pihak ketiga tidak resmi. Gunakan URL resmi Muse atau Chrome Custom Tab (**Buka In-App**) saat login.
+3. Unduh artifact **MuseHub-Android-APK** (`MuseHub-v1.6.0.apk`) dan pasang di HP Android Anda.

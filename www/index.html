@@ -354,18 +354,41 @@
       border-radius: 999px;
       padding: 6px;
     }
-    .bottom-nav-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .bottom-nav-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
     .bnav-btn {
       position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 8px 4px; border-radius: 999px; color: var(--text-sub); gap: 3px;
-      font-size: 11px; font-weight: 600; transition: all 0.15s;
+      padding: 7px 2px; border-radius: 999px; color: var(--text-sub); gap: 2px;
+      font-size: 10px; font-weight: 600; transition: all 0.15s;
     }
     .bnav-btn.active { background: #ffffff; color: #090b12; font-weight: 700; }
     .bnav-badge {
-      position: absolute; top: 3px; right: 16px; min-width: 16px; height: 16px; padding: 0 4px;
-      border-radius: 999px; background: var(--accent-violet); color: #fff; font-size: 10px; font-weight: 700;
+      position: absolute; top: 2px; right: 10px; min-width: 15px; height: 15px; padding: 0 4px;
+      border-radius: 999px; background: var(--accent-violet); color: #fff; font-size: 9px; font-weight: 700;
       display: inline-flex; align-items: center; justify-content: center;
     }
+
+    /* Browser Multi-Akun Tab */
+    .browser-bar { display: flex; gap: 6px; align-items: center; }
+    .browser-url-input {
+      flex: 1; min-width: 0; border-radius: 999px; background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16); color: #fff; padding: 8px 14px; font-size: 12px; outline: none;
+    }
+    .browser-url-input:focus { border-color: rgba(45,212,191,0.65); }
+    .browser-frame-wrap {
+      position: relative; width: 100%; height: 410px; border-radius: 18px; overflow: hidden;
+      background: rgba(9,11,18,0.85); border: 1px solid rgba(255,255,255,0.12);
+    }
+    .browser-iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+    .browser-fallback {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 20px; gap: 10px; background: rgba(9,11,18,0.92); color: #e2e8f0;
+    }
+    .acc-web-btn {
+      width: 100%; margin-top: 2px; border-radius: 10px; padding: 5px 8px;
+      background: rgba(45,212,191,0.1); border: 1px solid rgba(45,212,191,0.28);
+      color: #5eead4; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    }
+    .acc-web-btn:hover { background: rgba(45,212,191,0.18); }
 
     /* Floating Mini Widget */
     .floating-widget {
@@ -453,6 +476,64 @@
 
       <!-- 2-Column Account Grid -->
       <div id="accountGrid" class="account-grid"></div>
+    </section>
+
+    <!-- ==================== TAB: BROWSER MULTI-AKUN ==================== -->
+    <section id="tab-browser" class="tab-section hidden stack-md">
+      <div class="sec-head" style="margin-bottom:0">
+        <div>
+          <h2 style="font-size:18px;font-weight:800;color:#fff">Browser Multi-Akun</h2>
+          <p style="font-size:11px;color:#94a3b8">Akses web Muse &amp; AI lain tanpa endpoint API</p>
+        </div>
+        <button id="toggleWebConnectedBtn" class="chip-btn chip-teal" style="white-space:nowrap">Tandai Login</button>
+      </div>
+
+      <div id="browserAccountChips" class="h-scroll"></div>
+
+      <div class="glass-card card-pad stack-sm">
+        <div class="h-scroll" id="browserPresetsRow">
+          <button type="button" class="chip-btn" data-preset-url="https://ai.meta.com/muse/">Muse Resmi</button>
+          <button type="button" class="chip-btn" data-preset-url="https://gemini.google.com">Gemini</button>
+          <button type="button" class="chip-btn" data-preset-url="https://chatgpt.com">ChatGPT</button>
+          <button type="button" class="chip-btn" data-preset-url="https://claude.ai">Claude</button>
+          <button type="button" class="chip-btn" data-preset-url="https://chat.deepseek.com">DeepSeek</button>
+          <button type="button" class="chip-btn" data-preset-url="https://grok.com">Grok</button>
+          <button type="button" class="chip-btn" data-preset-url="https://www.perplexity.ai">Perplexity</button>
+        </div>
+
+        <form id="browserUrlForm" class="browser-bar">
+          <input id="browserUrlInput" type="url" class="browser-url-input" placeholder="https://ai.meta.com/muse/" required />
+          <button type="submit" class="btn-pill btn-white" style="padding:8px 14px;font-size:12px">Buka</button>
+          <button type="button" id="browserReloadBtn" class="glass-surface" style="width:36px;height:36px;border-radius:999px;display:flex;align-items:center;justify-content:center;color:#e2e8f0;flex-shrink:0" title="Muat Ulang">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          </button>
+        </form>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.28);border-radius:14px;padding:10px 12px">
+          <div style="font-size:11px;color:#ddd6fe;line-height:1.4;flex:1;min-width:190px">
+            <strong style="color:#fff">Login aman (APK Android):</strong> Muse, Google &amp; ChatGPT biasanya memblokir <em>iframe</em>. Gunakan <strong>Buka In-App</strong> untuk membuka Chrome Custom Tab agar sesi login &amp; cookie tersimpan aman.
+          </div>
+          <button type="button" id="openInAppBrowserBtn" class="btn-pill btn-violet" style="padding:8px 14px;font-size:12px;white-space:nowrap">
+            Buka In-App
+          </button>
+        </div>
+
+        <div id="browserFrameWrap" class="browser-frame-wrap">
+          <iframe id="browserIframe" class="browser-iframe hidden" sandbox="allow-scripts allow-forms allow-popups" referrerpolicy="no-referrer" title="Pratinjau Browser Multi-Akun"></iframe>
+          <div id="browserFallback" class="browser-fallback">
+            <div style="width:48px;height:48px;border-radius:16px;background:rgba(45,212,191,0.15);border:1px solid rgba(45,212,191,0.35);display:flex;align-items:center;justify-content:center;color:#5eead4">
+              <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </div>
+            <div style="font-size:14px;font-weight:700;color:#fff" id="browserFallbackTitle">Siap membuka halaman web AI</div>
+            <div style="font-size:12px;color:#94a3b8;max-width:300px;line-height:1.45" id="browserFallbackDesc">Ketuk <strong>Buka In-App</strong> untuk login langsung dengan cookie resmi browser HP, atau ketuk <strong>Coba Preview Frame</strong> untuk memuat di dalam halaman ini.</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px">
+              <button type="button" id="fallbackOpenInAppBtn" class="btn-pill btn-white" style="padding:8px 16px;font-size:12px">Buka In-App (Disarankan)</button>
+              <button type="button" id="fallbackTryIframeBtn" class="btn-pill btn-ghost" style="padding:8px 14px;font-size:12px">Coba Preview Frame</button>
+            </div>
+          </div>
+        </div>
+        <p style="font-size:10px;color:#64748b;line-height:1.4">Catatan keamanan: Jangan memasukkan kata sandi Muse ke situs pihak ketiga tidak resmi. Akun aktif yang dipilih: <strong id="browserActiveAccLabel" style="color:#e2e8f0">Akun 1</strong>.</p>
+      </div>
     </section>
 
     <!-- ==================== TAB: MUSE TALK ==================== -->
@@ -731,6 +812,10 @@
         <svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         <span>Akun</span>
       </button>
+      <button data-tab="browser" class="bnav-btn">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span>Browser</span>
+      </button>
       <button data-tab="monitor" class="bnav-btn">
         <svg class="ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
         <span>Monitor</span>
@@ -836,8 +921,12 @@
           </div>
         </div>
         <div>
-          <label class="field-label">API Key (opsional — kosongkan untuk simulasi)</label>
+          <label class="field-label">API Key (opsional — kosongkan untuk simulasi / login web)</label>
           <input id="newAccountApiKey" type="password" class="field-input" placeholder="AIza... / sk-..." />
+        </div>
+        <div>
+          <label class="field-label">URL Login Web (untuk tab Browser)</label>
+          <input id="newAccountWebUrl" type="url" class="field-input" placeholder="https://ai.meta.com/muse/" />
         </div>
         <div>
           <label class="field-label">Peran / Persona di Grup</label>
@@ -968,17 +1057,17 @@
       const HARD_GUARDRAILS = ['pembayaran', 'hapus_data', 'password', 'otp'];
 
       const PROVIDER_PRESETS = {
-        Muse: { color: '#a5b4fc', bg: 'rgba(99,102,241,0.22)', baseUrl: '', model: 'muse-agent' },
-        Gemini: { color: '#7dd3fc', bg: 'rgba(14,165,233,0.22)', baseUrl: 'https://generativelanguage.googleapis.com/v1beta', model: 'gemini-2.0-flash' },
-        ChatGPT: { color: '#6ee7b7', bg: 'rgba(16,185,129,0.22)', baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
-        Claude: { color: '#fcd34d', bg: 'rgba(245,158,11,0.22)', baseUrl: 'https://api.anthropic.com/v1', model: 'claude-3-5-sonnet-latest' },
-        DeepSeek: { color: '#67e8f9', bg: 'rgba(6,182,212,0.22)', baseUrl: 'https://api.deepseek.com/v1', model: 'deepseek-chat' },
-        Grok: { color: '#e2e8f0', bg: 'rgba(148,163,184,0.25)', baseUrl: 'https://api.x.ai/v1', model: 'grok-2-latest' },
-        Perplexity: { color: '#5eead4', bg: 'rgba(20,184,166,0.22)', baseUrl: 'https://api.perplexity.ai', model: 'sonar' },
-        Copilot: { color: '#93c5fd', bg: 'rgba(59,130,246,0.22)', baseUrl: '', model: 'copilot' },
-        Qwen: { color: '#c4b5fd', bg: 'rgba(139,92,246,0.22)', baseUrl: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1', model: 'qwen-plus' },
-        Kimi: { color: '#f0abfc', bg: 'rgba(217,70,239,0.22)', baseUrl: 'https://api.moonshot.cn/v1', model: 'moonshot-v1-8k' },
-        Custom: { color: '#f9a8d4', bg: 'rgba(236,72,153,0.22)', baseUrl: '', model: '' }
+        Muse: { color: '#a5b4fc', bg: 'rgba(99,102,241,0.22)', baseUrl: '', model: 'muse-agent', webUrl: 'https://ai.meta.com/muse/' },
+        Gemini: { color: '#7dd3fc', bg: 'rgba(14,165,233,0.22)', baseUrl: 'https://generativelanguage.googleapis.com/v1beta', model: 'gemini-2.0-flash', webUrl: 'https://gemini.google.com' },
+        ChatGPT: { color: '#6ee7b7', bg: 'rgba(16,185,129,0.22)', baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini', webUrl: 'https://chatgpt.com' },
+        Claude: { color: '#fcd34d', bg: 'rgba(245,158,11,0.22)', baseUrl: 'https://api.anthropic.com/v1', model: 'claude-3-5-sonnet-latest', webUrl: 'https://claude.ai' },
+        DeepSeek: { color: '#67e8f9', bg: 'rgba(6,182,212,0.22)', baseUrl: 'https://api.deepseek.com/v1', model: 'deepseek-chat', webUrl: 'https://chat.deepseek.com' },
+        Grok: { color: '#e2e8f0', bg: 'rgba(148,163,184,0.25)', baseUrl: 'https://api.x.ai/v1', model: 'grok-2-latest', webUrl: 'https://grok.com' },
+        Perplexity: { color: '#5eead4', bg: 'rgba(20,184,166,0.22)', baseUrl: 'https://api.perplexity.ai', model: 'sonar', webUrl: 'https://www.perplexity.ai' },
+        Copilot: { color: '#93c5fd', bg: 'rgba(59,130,246,0.22)', baseUrl: '', model: 'copilot', webUrl: 'https://copilot.microsoft.com' },
+        Qwen: { color: '#c4b5fd', bg: 'rgba(139,92,246,0.22)', baseUrl: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1', model: 'qwen-plus', webUrl: 'https://chat.qwen.ai' },
+        Kimi: { color: '#f0abfc', bg: 'rgba(217,70,239,0.22)', baseUrl: 'https://api.moonshot.cn/v1', model: 'moonshot-v1-8k', webUrl: 'https://kimi.moonshot.cn' },
+        Custom: { color: '#f9a8d4', bg: 'rgba(236,72,153,0.22)', baseUrl: '', model: '', webUrl: '' }
       };
 
       const CATEGORY_META = {
@@ -997,6 +1086,8 @@
         monitorSub: 'stats',
         sesiSub: 'approve',
         activeRoomId: 'tim-utama',
+        activeBrowserAccId: 'acc-1',
+        browserUrl: 'https://ai.meta.com/muse/',
         floatingVisible: false,
         miniChatOpen: false,
         vpnConfigName: '',
@@ -1245,12 +1336,16 @@
               </div>
               <div class="tag-row">
                 <span class="mini-tag" style="background:${st.bg};color:${st.color}">${esc(acc.provider)}</span>
-                <span class="mini-tag" style="${hasKey ? 'background:rgba(16,185,129,0.2);color:#6ee7b7' : ''}">${hasKey ? 'API Key' : 'Simulasi'}</span>
+                <span class="mini-tag" style="${hasKey ? 'background:rgba(16,185,129,0.2);color:#6ee7b7' : acc.webConnected ? 'background:rgba(45,212,191,0.2);color:#5eead4' : ''}">${hasKey ? 'API Key' : acc.webConnected ? 'Web Login' : 'Simulasi'}</span>
               </div>
               <div>
                 <div class="token-row"><span>Sisa token</span><span style="font-family:monospace;font-weight:700;color:#fff">${pct}%</span></div>
                 <div class="token-bar"><div class="token-fill" style="width:${pct}%"></div></div>
               </div>
+              <button type="button" data-open-web="${acc.id}" class="acc-web-btn">
+                <svg class="ico" style="width:12px;height:12px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                Buka Web
+              </button>
             </div>
           `;
         }).join('');
@@ -1501,6 +1596,81 @@
         document.querySelectorAll('.bnav-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.tab === activeKey));
       }
 
+      function normalizeWebUrl(raw) {
+        const val = (raw || '').trim();
+        if (!val) return '';
+        if (/^https?:\/\//i.test(val)) return val;
+        return 'https://' + val;
+      }
+
+      async function openInAppBrowser(rawUrl) {
+        const url = normalizeWebUrl(rawUrl);
+        if (!url) { showToast('Masukkan URL terlebih dahulu.', 'warn'); return; }
+        state.browserUrl = url;
+        const activeAcc = state.accounts.find((a) => a.id === state.activeBrowserAccId);
+        if (activeAcc) activeAcc.webUrl = url;
+        saveState();
+
+        try {
+          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser && typeof window.Capacitor.Plugins.Browser.open === 'function') {
+            await window.Capacitor.Plugins.Browser.open({ url });
+            showToast('Membuka Chrome Custom Tab di APK...', 'success');
+            return;
+          }
+        } catch (err) {}
+        window.open(url, '_blank', 'noopener,noreferrer');
+        showToast('Membuka halaman di tab browser baru.', 'info');
+      }
+
+      function loadIframePreview(rawUrl) {
+        const url = normalizeWebUrl(rawUrl);
+        if (!url) { showToast('Masukkan URL terlebih dahulu.', 'warn'); return; }
+        const frame = document.getElementById('browserIframe');
+        const fallback = document.getElementById('browserFallback');
+        frame.src = url;
+        frame.classList.remove('hidden');
+        fallback.classList.add('hidden');
+        showToast('Memuat preview frame (jika layar kosong/diblokir, gunakan Buka In-App).', 'info');
+      }
+
+      function renderBrowserTab() {
+        const activeAcc = state.accounts.find((a) => a.id === state.activeBrowserAccId) || state.accounts[0];
+        if (activeAcc) {
+          state.activeBrowserAccId = activeAcc.id;
+          if (!state.browserUrl) state.browserUrl = activeAcc.webUrl || getProviderPreset(activeAcc.provider).webUrl || 'https://ai.meta.com/muse/';
+        }
+        const chipsWrap = document.getElementById('browserAccountChips');
+        chipsWrap.innerHTML = state.accounts.map((acc) => {
+          const active = activeAcc && acc.id === activeAcc.id;
+          return `<button type="button" data-browser-acc="${acc.id}" class="chip-btn ${active ? 'active' : ''}">${esc(acc.name)}${acc.webConnected ? ' ✓' : ''}</button>`;
+        }).join('');
+        chipsWrap.querySelectorAll('[data-browser-acc]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = state.accounts.find((a) => a.id === btn.dataset.browserAcc);
+            if (!target) return;
+            state.activeBrowserAccId = target.id;
+            state.browserUrl = target.webUrl || getProviderPreset(target.provider).webUrl || 'https://ai.meta.com/muse/';
+            document.getElementById('browserIframe').classList.add('hidden');
+            document.getElementById('browserFallback').classList.remove('hidden');
+            renderBrowserTab();
+          });
+        });
+
+        const urlInput = document.getElementById('browserUrlInput');
+        urlInput.value = state.browserUrl || 'https://ai.meta.com/muse/';
+        document.getElementById('browserActiveAccLabel').textContent = activeAcc ? `${activeAcc.name} (${activeAcc.provider})` : '—';
+        document.getElementById('browserFallbackTitle').textContent = `Siap membuka ${activeAcc ? activeAcc.name : 'AI Web'}`;
+
+        const toggleBtn = document.getElementById('toggleWebConnectedBtn');
+        if (activeAcc && activeAcc.webConnected) {
+          toggleBtn.textContent = 'Web Terhubung ✓';
+          toggleBtn.className = 'chip-btn chip-teal';
+        } else {
+          toggleBtn.textContent = 'Tandai Login';
+          toggleBtn.className = 'chip-btn';
+        }
+      }
+
       function renderAll() {
         document.querySelectorAll('.tab-section').forEach((s) => s.classList.add('hidden'));
         document.getElementById(`tab-${state.activeTab}`)?.classList.remove('hidden');
@@ -1510,6 +1680,7 @@
         renderFloatingWidget();
 
         if (state.activeTab === 'akun') renderAkunTab();
+        if (state.activeTab === 'browser') renderBrowserTab();
         if (state.activeTab === 'musetalk') renderMuseTalkTab();
         if (state.activeTab === 'monitor') renderMonitorTab();
         if (state.activeTab === 'sesi') renderSesiTab();
@@ -1567,6 +1738,7 @@
         document.getElementById('newAccountBaseUrl').value = acc.baseUrl || '';
         document.getElementById('newAccountModel').value = acc.model || '';
         document.getElementById('newAccountApiKey').value = acc.apiKey || '';
+        document.getElementById('newAccountWebUrl').value = acc.webUrl || getProviderPreset(acc.provider).webUrl || '';
         document.getElementById('newAccountPersona').value = acc.persona || '';
         document.getElementById('deleteAccountInModalBtn').classList.remove('hidden');
         openModal('addAccountModal');
@@ -1577,6 +1749,7 @@
         const p = getProviderPreset(e.target.value);
         document.getElementById('newAccountBaseUrl').value = p.baseUrl || '';
         document.getElementById('newAccountModel').value = p.model || '';
+        document.getElementById('newAccountWebUrl').value = p.webUrl || '';
       });
 
       document.querySelectorAll('.bnav-btn').forEach((btn) => {
@@ -1681,6 +1854,16 @@
         if (e.target.closest('#openAddAccountCardBtn')) { openAccountModalForAdd(); return; }
         const editAcc = e.target.closest('.edit-acc-btn');
         if (editAcc) { openAccountModalForEdit(editAcc.dataset.editAcc); return; }
+        const openWeb = e.target.closest('[data-open-web]');
+        if (openWeb) {
+          const acc = state.accounts.find((a) => a.id === openWeb.dataset.openWeb);
+          if (!acc) return;
+          state.activeBrowserAccId = acc.id;
+          state.browserUrl = acc.webUrl || getProviderPreset(acc.provider).webUrl || 'https://ai.meta.com/muse/';
+          state.activeTab = 'browser';
+          renderAll();
+          return;
+        }
         const floatSlot = e.target.closest('.float-slot-btn');
         if (floatSlot) {
           state.miniChatOpen = true; renderFloatingWidget();
@@ -1764,17 +1947,63 @@
         const baseUrl = document.getElementById('newAccountBaseUrl').value.trim();
         const model = document.getElementById('newAccountModel').value.trim();
         const apiKey = document.getElementById('newAccountApiKey').value.trim();
+        const webUrl = normalizeWebUrl(document.getElementById('newAccountWebUrl').value);
         const persona = document.getElementById('newAccountPersona').value.trim();
         const handle = name.replace(/[^A-Za-z0-9]/g, '') || 'AI' + (state.accounts.length + 1);
         if (editId) {
           const acc = state.accounts.find((a) => a.id === editId);
-          if (acc) { Object.assign(acc, { name, provider, division, tokenPct, baseUrl, model, apiKey, persona }); showToast(`${name} diperbarui.`, 'success'); }
+          if (acc) { Object.assign(acc, { name, provider, division, tokenPct, baseUrl, model, apiKey, webUrl, persona }); showToast(`${name} diperbarui.`, 'success'); }
         } else {
-          state.accounts.push({ id: 'acc-' + Date.now(), handle, name, provider, division, lastActive: nowTime().replace(':', '.'), tokenPct, autoApprove: true, baseUrl, model, apiKey, persona, proxy: { protocol: 'HTTP', host: '', port: '', active: false } });
+          state.accounts.push({ id: 'acc-' + Date.now(), handle, name, provider, division, lastActive: nowTime().replace(':', '.'), tokenPct, autoApprove: true, baseUrl, model, apiKey, webUrl, webConnected: false, persona, proxy: { protocol: 'HTTP', host: '', port: '', active: false } });
           state.memberScores[handle] = 10;
           showToast(`${name} (${provider}) ditambahkan.`, 'success');
         }
         closeModal('addAccountModal'); renderAll();
+      });
+
+      // Browser Multi-Akun listeners
+      document.getElementById('browserPresetsRow').querySelectorAll('[data-preset-url]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.browserUrl = btn.dataset.presetUrl;
+          document.getElementById('browserUrlInput').value = state.browserUrl;
+          const acc = state.accounts.find((a) => a.id === state.activeBrowserAccId);
+          if (acc) acc.webUrl = state.browserUrl;
+          document.getElementById('browserIframe').classList.add('hidden');
+          document.getElementById('browserFallback').classList.remove('hidden');
+          saveState();
+          showToast(`URL diset ke ${btn.textContent}.`, 'info');
+        });
+      });
+      document.getElementById('browserUrlForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const url = normalizeWebUrl(document.getElementById('browserUrlInput').value);
+        state.browserUrl = url;
+        const acc = state.accounts.find((a) => a.id === state.activeBrowserAccId);
+        if (acc) acc.webUrl = url;
+        saveState();
+        loadIframePreview(url);
+      });
+      document.getElementById('browserReloadBtn').addEventListener('click', () => {
+        const frame = document.getElementById('browserIframe');
+        const url = normalizeWebUrl(document.getElementById('browserUrlInput').value);
+        if (!frame.classList.contains('hidden')) frame.src = url;
+        else loadIframePreview(url);
+      });
+      document.getElementById('openInAppBrowserBtn').addEventListener('click', () => {
+        openInAppBrowser(document.getElementById('browserUrlInput').value);
+      });
+      document.getElementById('fallbackOpenInAppBtn').addEventListener('click', () => {
+        openInAppBrowser(document.getElementById('browserUrlInput').value);
+      });
+      document.getElementById('fallbackTryIframeBtn').addEventListener('click', () => {
+        loadIframePreview(document.getElementById('browserUrlInput').value);
+      });
+      document.getElementById('toggleWebConnectedBtn').addEventListener('click', () => {
+        const acc = state.accounts.find((a) => a.id === state.activeBrowserAccId);
+        if (!acc) return;
+        acc.webConnected = !acc.webConnected;
+        showToast(acc.webConnected ? `${acc.name} ditandai sudah login Web.` : `${acc.name} ditandai belum login Web.`, acc.webConnected ? 'success' : 'info');
+        renderAll();
       });
 
       document.getElementById('deleteAccountInModalBtn').addEventListener('click', () => {

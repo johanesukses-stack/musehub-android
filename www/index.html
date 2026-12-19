@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MuseHub — Semua Akun &amp; AI Kamu, Satu Tempat</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #090b12;
+      background-image:
+        radial-gradient(circle at 8% 4%, rgba(99, 68, 245, 0.42) 0%, transparent 38%),
+        radial-gradient(circle at 92% 16%, rgba(20, 148, 166, 0.34) 0%, transparent 40%),
+        radial-gradient(circle at 50% 96%, rgba(126, 34, 96, 0.28) 0%, transparent 42%);
+      background-attachment: fixed;
+      color: #f1f5f9;
+    }
+    .glass-surface {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.055);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+    }
+    .glass-pill-nav {
+      background: rgba(22, 24, 34, 0.84);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+    }
+    .scrollbar-thin::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-violet-500/40 selection:text-white overflow-x-hidden">
+  <!-- App Shell -->
+  <div class="min-h-screen flex flex-col max-w-4xl mx-auto px-4 pt-5 pb-28 relative">
+
+    <!-- ==================== TAB 1: AKUN (BERANDA) ==================== -->
+    <section id="tab-akun" class="tab-section space-y-6">
+      <div class="relative flex flex-col items-center pt-1">
+        <!-- Top-Left Floating Bar Toggle -->
+        <button id="toggleFloatingBarBtn" class="absolute left-0 top-0 h-10 px-3 rounded-full glass-surface flex items-center gap-1.5 text-xs font-semibold text-teal-200 hover:bg-white/15 transition" title="Aktifkan Floating Bar & Jendela Mini">
+          <i data-lucide="picture-in-picture-2" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Floating</span>
+        </button>
+
+        <!-- Top-Right Notification Bell -->
+        <button id="openNotifBtn" class="absolute right-0 top-0 w-11 h-11 rounded-full glass-surface flex items-center justify-center text-white hover:bg-white/15 transition" aria-label="Notifikasi">
+          <i data-lucide="bell" class="w-5 h-5"></i>
+          <span id="notifBadge" class="absolute -top-0.5 -right-0.5 min-w-[20px] h-5 px-1 rounded-full bg-violet-500 text-[11px] font-bold text-white flex items-center justify-center shadow">3</span>
+        </button>
+
+        <div class="w-16 h-16 rounded-2xl glass-surface flex items-center justify-center shadow-xl shadow-violet-950/40 mb-3">
+          <span class="text-2xl font-black italic tracking-tighter text-white">M</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-[0.18em] text-white uppercase">MUSEHUB</h1>
+        <p class="text-[11px] sm:text-xs font-medium tracking-[0.22em] text-slate-300/85 uppercase mt-1">SEMUA AKUN &amp; AI, SATU TEMPAT</p>
+      </div>
+
+      <!-- Primary Dual Pill Buttons -->
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <button id="openBroadcastBtn" class="h-12 rounded-full bg-white text-slate-950 font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-white/10 hover:bg-slate-100 active:scale-[0.98] transition">
+          <i data-lucide="play" class="w-4 h-4 fill-slate-950"></i>
+          Broadcast
+        </button>
+        <button id="openMuseTalkBtn" class="h-12 rounded-full glass-surface text-white font-semibold text-sm flex items-center justify-center gap-2 hover:bg-white/15 active:scale-[0.98] transition">
+          <i data-lucide="unlock" class="w-4 h-4 text-teal-300"></i>
+          Muse Talk
+        </button>
+      </div>
+
+      <!-- Account & Multi-AI Grid -->
+      <div id="accountGrid" class="grid grid-cols-2 md:grid-cols-3 gap-3.5"></div>
+    </section>
+
+    <!-- ==================== TAB: MUSE TALK (MULTI-AI ROOM) ==================== -->
+    <section id="tab-musetalk" class="tab-section hidden space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="backFromMuseTalkBtn" class="w-9 h-9 rounded-full glass-surface flex items-center justify-center text-white hover:bg-white/15 shrink-0" aria-label="Kembali">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+          <div class="min-w-0">
+            <h2 id="mtRoomTitle" class="text-base font-bold text-white truncate"># Muse Talk Tim</h2>
+            <p id="mtRoomDesc" class="text-[11px] text-slate-300/80 truncate">Tag @nama untuk 1 AI, atau @semua agar seluruh tim AI bergerak</p>
+          </div>
+        </div>
+        <button id="toggleAiCollabBtn" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-teal-400 text-slate-950 hover:bg-teal-300 transition flex items-center gap-1.5 shrink-0 shadow-lg shadow-teal-500/20">
+          <i data-lucide="bot" class="w-3.5 h-3.5"></i>
+          <span id="toggleAiCollabText">AI Ngobrol</span>
+        </button>
+      </div>
+
+      <!-- Room & Division Switcher Pills -->
+      <div id="roomPills" class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin"></div>
+
+      <!-- Quick Action Toolbar -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin">
+        <button id="openPollModalBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-500/25 text-indigo-100 border border-indigo-400/35 hover:bg-indigo-500/35 shrink-0 transition">
+          <i data-lucide="bar-chart-2" class="w-3.5 h-3.5"></i> Polling
+        </button>
+        <button id="openApprovalModalBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-100 border border-emerald-400/35 hover:bg-emerald-500/30 shrink-0 transition">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Kartu Izin
+        </button>
+        <button id="openSkillModalBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-violet-500/25 text-violet-100 border border-violet-400/35 hover:bg-violet-500/35 shrink-0 transition">
+          <i data-lucide="package" class="w-3.5 h-3.5"></i> Transfer Skill
+        </button>
+        <button id="mtQuickSimBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-400/20 text-amber-200 border border-amber-400/35 hover:bg-amber-400/30 shrink-0 transition">
+          ⚡ Simulasi Izin
+        </button>
+        <button id="jumpStokBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-sky-500/20 text-sky-100 border border-sky-400/35 hover:bg-sky-500/30 shrink-0 transition">
+          <i data-lucide="kanban" class="w-3.5 h-3.5"></i> Stok Konten
+        </button>
+      </div>
+
+      <!-- Chat Feed Box -->
+      <div class="glass-card rounded-3xl flex flex-col overflow-hidden" style="height: 54vh; min-height: 360px;">
+        <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-3.5 scrollbar-thin"></div>
+
+        <!-- Live AI Typing Indicator -->
+        <div id="aiTypingBar" class="hidden px-4 py-1.5 bg-teal-500/10 border-t border-teal-400/20 text-[11px] text-teal-200 flex items-center justify-between">
+          <span id="aiTypingText" class="flex items-center gap-2 font-medium">
+            <span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
+            AI sedang membalas...
+          </span>
+          <button id="stopAiCollabInlineBtn" class="text-[11px] font-bold text-rose-300 hover:text-rose-200">Hentikan</button>
+        </div>
+
+        <!-- Composer with @mention dropdown -->
+        <div class="p-3 border-t border-white/10 bg-black/25 relative">
+          <div id="mentionDropdown" class="hidden absolute bottom-full left-3 mb-2 w-64 glass-pill-nav rounded-2xl overflow-hidden z-30">
+            <div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-white/10">Tag 1 AI atau @semua</div>
+            <div id="mentionOptions" class="max-h-44 overflow-y-auto py-1"></div>
+          </div>
+          <form id="chatForm" class="flex items-center gap-2">
+            <input id="chatInput" type="text" autocomplete="off" placeholder="Ketik @Gemini, @ChatGPT, atau @semua untuk perintah bareng..." class="flex-1 rounded-full bg-white/10 border border-white/15 px-4 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-teal-400" />
+            <button type="submit" class="w-10 h-10 rounded-full bg-white text-slate-950 flex items-center justify-center hover:bg-slate-200 transition shrink-0" aria-label="Kirim pesan">
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: MONITOR (STATISTIK 7 HARI + STOK KONTEN) ==================== -->
+    <section id="tab-monitor" class="tab-section hidden space-y-5">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-bold text-white">Monitor &amp; Stok Konten</h2>
+          <p class="text-xs text-slate-300/80">Statistik aktivitas tim 7 hari &amp; papan stok konten</p>
+        </div>
+        <div class="inline-flex rounded-full glass-surface p-1">
+          <button id="monitorSubStatsBtn" class="px-3 py-1.5 rounded-full text-xs font-semibold transition">Statistik</button>
+          <button id="monitorSubStokBtn" class="px-3 py-1.5 rounded-full text-xs font-semibold transition">Stok Konten</button>
+        </div>
+      </div>
+
+      <div id="monitor-stats-panel" class="space-y-4">
+        <div id="statsKpiGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 glass-card rounded-3xl p-4">
+            <h3 class="text-sm font-bold text-white">Ringkasan Aktivitas 7 Hari</h3>
+            <p class="text-[11px] text-slate-400 mb-3">Pesan tim &amp; persetujuan izin harian</p>
+            <div class="relative h-56">
+              <canvas id="activityChart"></canvas>
+            </div>
+          </div>
+          <div class="glass-card rounded-3xl p-4">
+            <h3 class="text-sm font-bold text-white">Anggota &amp; AI Paling Aktif</h3>
+            <p class="text-[11px] text-slate-400 mb-3">Skor kontribusi 7 hari terakhir</p>
+            <div id="leaderboardList" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="monitor-stok-panel" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <select id="stokFilterDivision" class="rounded-full bg-white/10 border border-white/15 px-3.5 py-2 text-xs text-white focus:outline-none">
+            <option value="all" class="bg-slate-900">Semua Divisi</option>
+            <option value="Divisi Konten" class="bg-slate-900">Divisi Konten</option>
+            <option value="Divisi Riset & Data" class="bg-slate-900">Divisi Riset &amp; Data</option>
+            <option value="Divisi Desain & Video" class="bg-slate-900">Divisi Desain &amp; Video</option>
+          </select>
+          <button id="openAddStokModalBtn" class="px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-950 hover:bg-slate-200 flex items-center gap-1.5 transition">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Konten
+          </button>
+        </div>
+        <div id="stokBoard" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: SESI (AUTO APPROVE, IZIN & DAFTAR SKILL) ==================== -->
+    <section id="tab-sesi" class="tab-section hidden space-y-5">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-bold text-white">Sesi, Auto Approve &amp; Skill</h2>
+          <p class="text-xs text-slate-300/80">Izin sekali / selalu, pagar keras, dan arsip skill tim</p>
+        </div>
+        <div class="inline-flex rounded-full glass-surface p-1">
+          <button id="sesiSubApproveBtn" class="px-3 py-1.5 rounded-full text-xs font-semibold transition">Auto Approve</button>
+          <button id="sesiSubSkillBtn" class="px-3 py-1.5 rounded-full text-xs font-semibold transition">Daftar Skill</button>
+        </div>
+      </div>
+
+      <div id="sesi-approve-panel" class="space-y-4">
+        <div class="rounded-3xl p-4 bg-rose-950/45 border border-rose-400/35 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="shield-alert" class="w-5 h-5 text-rose-300"></i>
+              <h3 class="text-sm font-bold text-white">Pagar Keras (Terkunci Permanen)</h3>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/25 text-rose-200">Wajib Manual</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div class="px-3 py-2 rounded-xl bg-black/35 border border-rose-400/20 text-xs font-semibold text-rose-200 flex items-center gap-1.5">
+              <i data-lucide="credit-card" class="w-3.5 h-3.5 text-rose-400"></i> Pembayaran
+            </div>
+            <div class="px-3 py-2 rounded-xl bg-black/35 border border-rose-400/20 text-xs font-semibold text-rose-200 flex items-center gap-1.5">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-400"></i> Hapus Data
+            </div>
+            <div class="px-3 py-2 rounded-xl bg-black/35 border border-rose-400/20 text-xs font-semibold text-rose-200 flex items-center gap-1.5">
+              <i data-lucide="key-round" class="w-3.5 h-3.5 text-rose-400"></i> Password
+            </div>
+            <div class="px-3 py-2 rounded-xl bg-black/35 border border-rose-400/20 text-xs font-semibold text-rose-200 flex items-center gap-1.5">
+              <i data-lucide="smartphone" class="w-3.5 h-3.5 text-rose-400"></i> OTP
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="glass-card rounded-3xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">Per Kategori Aman</h3>
+              <label class="inline-flex items-center gap-2 cursor-pointer">
+                <span class="text-[11px] font-semibold text-slate-300">Master</span>
+                <input id="masterAutoApproveToggle" type="checkbox" class="sr-only peer" />
+                <div class="w-9 h-5 bg-white/15 peer-checked:bg-emerald-400 rounded-full relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-all peer-checked:after:translate-x-4"></div>
+              </label>
+            </div>
+            <div id="autoCategoryList" class="space-y-2"></div>
+          </div>
+
+          <div class="glass-card rounded-3xl p-4 space-y-3">
+            <h3 class="text-sm font-bold text-white">Per Slot Akun / AI</h3>
+            <div id="autoSlotList" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-3xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-white">Antrean Kartu Izin</h3>
+            <div class="flex items-center gap-2">
+              <button id="testSafeApprovalBtn" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 hover:bg-emerald-500/30">+ Uji Aman</button>
+              <button id="testSensitiveApprovalBtn" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-rose-500/20 text-rose-200 border border-rose-400/30 hover:bg-rose-500/30">+ Uji Pagar Keras</button>
+            </div>
+          </div>
+          <div id="approvalQueueList" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <div id="sesi-skill-panel" class="hidden space-y-4">
+        <div class="flex items-center gap-2">
+          <input id="skillSearchInput" type="text" placeholder="Cari paket skill..." class="flex-1 rounded-full bg-white/10 border border-white/15 px-4 py-2 text-xs text-white placeholder-slate-400 focus:outline-none" />
+          <button id="openSkillModalBtn2" class="px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-950 hover:bg-slate-200 shrink-0 transition">+ Kirim Skill</button>
+        </div>
+        <div id="skillRegistryGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: PENGATURAN (PROXY, VPN WIREGUARD & UPDATE) ==================== -->
+    <section id="tab-pengaturan" class="tab-section hidden space-y-4">
+      <div>
+        <h2 class="text-lg font-bold text-white">Pengaturan Jaringan &amp; Aplikasi</h2>
+        <p class="text-xs text-slate-300/80">VPN WireGuard (.conf), Proxy manual per akun, Cek IP &amp; Update</p>
+      </div>
+
+      <!-- VPN WireGuard & Cek IP -->
+      <div class="glass-card rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-2xl bg-teal-500/20 text-teal-300 flex items-center justify-center">
+              <i data-lucide="radar" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white">VPN Config &amp; Cek IP Keluar</h3>
+              <p class="text-[11px] text-slate-400">Simpan profil WireGuard (.conf) &amp; cek IP publik</p>
+            </div>
+          </div>
+          <button id="checkIpBtn" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-teal-400 text-slate-950 hover:bg-teal-300 transition">Cek IP</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="p-3 rounded-2xl bg-black/30 border border-white/10">
+            <p class="text-[10px] text-slate-400 uppercase tracking-wider">IP Publik</p>
+            <p id="publicIpValue" class="text-sm font-mono font-bold text-teal-300 mt-1">Belum dicek</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-black/30 border border-white/10">
+            <p class="text-[10px] text-slate-400 uppercase tracking-wider">Profil VPN</p>
+            <p id="vpnStatusValue" class="text-xs font-semibold text-slate-200 mt-1.5">Standar (Browser)</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <label class="px-3.5 py-1.5 rounded-full text-xs font-semibold glass-surface text-teal-200 hover:bg-white/15 cursor-pointer transition">
+            + Impor WireGuard (.conf)
+            <input id="vpnConfInput" type="file" accept=".conf,.txt" class="hidden" />
+          </label>
+          <span id="vpnFileNameLabel" class="text-[11px] text-slate-400">Belum ada file .conf dipilih</span>
+        </div>
+      </div>
+
+      <!-- Proxy Manual -->
+      <div class="glass-card rounded-3xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-white">Proxy Manual</h3>
+            <p class="text-[11px] text-slate-400">Satu proxy untuk semua akun atau khusus per akun</p>
+          </div>
+          <div class="inline-flex rounded-full glass-surface p-1">
+            <button id="proxyModeGlobalBtn" class="px-3 py-1 rounded-full text-[11px] font-semibold transition">Semua Akun</button>
+            <button id="proxyModePerSlotBtn" class="px-3 py-1 rounded-full text-[11px] font-semibold transition">Per Akun</button>
+          </div>
+        </div>
+
+        <div id="globalProxyPanel" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <select id="globalProxyProtocol" class="rounded-xl bg-black/35 border border-white/15 px-3 py-2 text-xs text-white">
+            <option value="SOCKS5" class="bg-slate-900">SOCKS5</option>
+            <option value="HTTP" class="bg-slate-900">HTTP</option>
+            <option value="HTTPS" class="bg-slate-900">HTTPS</option>
+          </select>
+          <input id="globalProxyHost" type="text" placeholder="Host Proxy" class="rounded-xl bg-black/35 border border-white/15 px-3 py-2 text-xs text-white" />
+          <input id="globalProxyPort" type="text" placeholder="Port" class="rounded-xl bg-black/35 border border-white/15 px-3 py-2 text-xs text-white" />
+          <button id="saveGlobalProxyBtn" class="rounded-xl bg-white text-slate-950 font-bold text-xs py-2 hover:bg-slate-200 transition">Simpan</button>
+        </div>
+
+        <div id="perSlotProxyPanel" class="hidden space-y-2"></div>
+      </div>
+
+      <!-- Update Langsung & Backup -->
+      <div class="glass-card rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-white">Update Langsung Aplikasi</h3>
+            <p class="text-[11px] text-slate-400">Versi saat ini: <span class="font-mono text-indigo-300">v1.3.0-together</span></p>
+          </div>
+          <button id="checkUpdateBtn" class="px-3.5 py-1.5 rounded-full text-xs font-semibold glass-surface text-white hover:bg-white/15 transition">Cek Update</button>
+        </div>
+        <div id="updateStatusBox" class="p-3 rounded-2xl bg-black/30 border border-white/10 text-xs text-slate-300">
+          Dukungan Multi-AI (Muse, ChatGPT, Gemini, Claude, DeepSeek, Grok, Perplexity, Qwen, Kimi) aktif.
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="exportProxyConfigBtn" class="px-3.5 py-2 rounded-full text-xs font-semibold glass-surface text-slate-200 hover:bg-white/15 transition">Ekspor Proxy (.json)</button>
+          <button id="exportStateBtn" class="px-3.5 py-2 rounded-full text-xs font-semibold glass-surface text-slate-200 hover:bg-white/15 transition">Backup Workspace (.json)</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- FLOATING BAR + MINI CHAT WINDOW -->
+  <div id="floatingWidget" class="hidden fixed bottom-24 right-4 z-40 flex flex-col items-end gap-2">
+    <!-- Mini Window -->
+    <div id="miniChatBox" class="hidden w-72 sm:w-80 glass-pill-nav rounded-3xl overflow-hidden shadow-2xl">
+      <div class="px-3.5 py-2.5 bg-white/5 border-b border-white/10 flex items-center justify-between">
+        <span class="text-xs font-bold text-teal-300 flex items-center gap-1.5"><i data-lucide="messages-square" class="w-3.5 h-3.5"></i> Jendela Mini Grup</span>
+        <button id="closeMiniChatBtn" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="miniChatFeed" class="h-44 overflow-y-auto p-3 space-y-2 scrollbar-thin text-xs"></div>
+      <form id="miniChatForm" class="p-2 border-t border-white/10 flex gap-1.5">
+        <input id="miniChatInput" type="text" placeholder="Ketik @Gemini / @semua..." class="flex-1 rounded-full bg-black/40 border border-white/15 px-3 py-1.5 text-xs text-white" />
+        <button type="submit" class="w-8 h-8 rounded-full bg-teal-400 text-slate-950 flex items-center justify-center shrink-0"><i data-lucide="send" class="w-3.5 h-3.5"></i></button>
+      </form>
+    </div>
+
+    <!-- Floating Bar Pill -->
+    <div class="glass-pill-nav rounded-full px-2.5 py-1.5 flex items-center gap-1.5">
+      <div id="floatingQuickSlots" class="flex items-center gap-1"></div>
+      <button id="toggleMiniChatBtn" class="w-8 h-8 rounded-full bg-teal-400 text-slate-950 flex items-center justify-center hover:bg-teal-300 transition" title="Buka Jendela Mini">
+        <i data-lucide="message-square" class="w-4 h-4"></i>
+      </button>
+      <button id="closeFloatingBarBtn" class="w-7 h-7 rounded-full bg-white/10 text-slate-300 flex items-center justify-center hover:text-white" title="Tutup Floating Bar">
+        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- FLOATING BOTTOM PILL NAVIGATION BAR -->
+  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-md z-40 glass-pill-nav rounded-full p-1.5">
+    <div class="grid grid-cols-4 gap-1">
+      <button data-tab="akun" class="bottom-nav-btn flex flex-col items-center justify-center py-2 rounded-full transition">
+        <i data-lucide="user" class="w-4 h-4 mb-0.5"></i>
+        <span class="text-[11px] font-semibold">Akun</span>
+      </button>
+      <button data-tab="monitor" class="bottom-nav-btn flex flex-col items-center justify-center py-2 rounded-full transition">
+        <i data-lucide="activity" class="w-4 h-4 mb-0.5"></i>
+        <span class="text-[11px] font-semibold">Monitor</span>
+      </button>
+      <button data-tab="sesi" class="bottom-nav-btn relative flex flex-col items-center justify-center py-2 rounded-full transition">
+        <span id="sesiBadge" class="absolute top-1 right-4 min-w-[16px] h-4 px-1 rounded-full bg-violet-500 text-[10px] font-bold text-white flex items-center justify-center">0</span>
+        <i data-lucide="cpu" class="w-4 h-4 mb-0.5"></i>
+        <span class="text-[11px] font-semibold">Sesi</span>
+      </button>
+      <button data-tab="pengaturan" class="bottom-nav-btn flex flex-col items-center justify-center py-2 rounded-full transition">
+        <i data-lucide="settings" class="w-4 h-4 mb-0.5"></i>
+        <span class="text-[11px] font-semibold">Pengaturan</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Modal: Broadcast / Mode Komando -->
+  <div id="broadcastModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="glass-pill-nav rounded-3xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="play" class="w-4 h-4 text-teal-300"></i> Mode Komando (Broadcast Live)</h3>
+        <button data-close-modal="broadcastModal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="broadcastForm" class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Judul Tugas</label>
+          <input id="broadcastTitle" type="text" placeholder="Contoh: Riset & Hook Video Minggu Ini" class="w-full rounded-2xl bg-black/40 border border-white/15 px-3.5 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1.5">Target AI &amp; Akun</label>
+          <div id="broadcastAccountChecks" class="grid grid-cols-2 gap-2"></div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Detail Perintah (durasi, gaya, batasan)</label>
+          <textarea id="broadcastText" required rows="3" placeholder="Jelaskan tugasnya agar semua AI langsung menjawab serentak..." class="w-full rounded-2xl bg-black/40 border border-white/15 px-3.5 py-2.5 text-sm text-white"></textarea>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-teal-200 cursor-pointer">
+          <input id="broadcastAutoDiscuss" type="checkbox" checked class="w-4 h-4 accent-teal-400" />
+          Langsung jalankan balasan serentak dari semua AI terpilih
+        </label>
+        <div class="flex justify-end gap-2">
+          <button type="button" data-close-modal="broadcastModal" class="px-4 py-2 rounded-full text-xs font-semibold glass-surface text-slate-200">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-full text-xs font-bold bg-white text-slate-950 hover:bg-slate-200">Kirim Broadcast</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Tambah / Edit Akun & Multi-AI Provider -->
+  <div id="addAccountModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="glass-pill-nav rounded-3xl w-full max-w-md p-5 space-y-4 max-h-[90vh] overflow-y-auto scrollbar-thin">
+      <div class="flex items-center justify-between">
+        <h3 id="accountModalTitle" class="text-sm font-bold text-white">Tambahkan Akun / AI Lain</h3>
+        <button data-close-modal="addAccountModal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="addAccountForm" class="space-y-3">
+        <input id="editAccountId" type="hidden" value="" />
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Nama Agen / Akun</label>
+            <input id="newAccountName" required type="text" placeholder="Contoh: Gemini Pro" class="w-full rounded-2xl bg-black/40 border border-white/15 px-3.5 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Provider AI</label>
+            <select id="newAccountProvider" class="w-full rounded-2xl bg-black/40 border border-white/15 px-3 py-2 text-xs text-white">
+              <option value="Muse" class="bg-slate-900">Muse</option>
+              <option value="Gemini" class="bg-slate-900">Gemini</option>
+              <option value="ChatGPT" class="bg-slate-900">ChatGPT (OpenAI)</option>
+              <option value="Claude" class="bg-slate-900">Claude</option>
+              <option value="DeepSeek" class="bg-slate-900">DeepSeek</option>
+              <option value="Grok" class="bg-slate-900">Grok</option>
+              <option value="Perplexity" class="bg-slate-900">Perplexity</option>
+              <option value="Copilot" class="bg-slate-900">Copilot</option>
+              <option value="Qwen" class="bg-slate-900">Qwen</option>
+              <option value="Kimi" class="bg-slate-900">Kimi</option>
+              <option value="Custom" class="bg-slate-900">Custom (Base URL + Key)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Divisi</label>
+            <select id="newAccountDiv" class="w-full rounded-2xl bg-black/40 border border-white/15 px-3 py-2 text-xs text-white">
+              <option value="Divisi Konten" class="bg-slate-900">Divisi Konten</option>
+              <option value="Divisi Riset & Data" class="bg-slate-900">Divisi Riset &amp; Data</option>
+              <option value="Divisi Desain & Video" class="bg-slate-900">Divisi Desain &amp; Video</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Sisa Token (%)</label>
+            <input id="newAccountToken" type="number" min="0" max="100" value="90" class="w-full rounded-2xl bg-black/40 border border-white/15 px-3.5 py-2 text-sm text-white" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Base URL <span class="text-slate-400">(opsional)</span></label>
+            <input id="newAccountBaseUrl" type="text" placeholder="https://api.openai.com/v1" class="w-full rounded-2xl bg-black/40 border border-white/15 px-3 py-2 text-xs font-mono text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Model <span class="text-slate-400">(opsional)</span></label>
+            <input id="newAccountModel" type="text" placeholder="gpt-4o-mini / gemini-2.0-flash" class="w-full rounded-2xl bg-black/40 border border-white/15 px-3 py-2 text-xs font-mono text-white" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">API Key <span class="text-slate-400">(kosongkan untuk mode simulasi gratis)</span></label>
+          <input id="newAccountApiKey" type="password" placeholder="AIza... / sk-... (tersimpan lokal)" class="w-full rounded-2xl bg-black/40 border border-white/15 px-3.5 py-2 text-xs font-mono text-white" />
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Peran / Persona di Grup</label>
+          <input id="newAccountPersona" type="text" placeholder="Contoh: Riset hook viral & caption singkat" class="w-full rounded-2xl bg-black/40 border border-white/15 px-3.5 py-2 text-xs text-white" />
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" id="deleteAccountInModalBtn" class="hidden px-3.5 py-2 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-200 border border-rose-400/35 hover:bg-rose-500/30">Hapus Akun</button>
+          <div class="flex gap-2 ml-auto">
+            <button type="button" data-close-modal="addAccountModal" class="px-4 py-2 rounded-full text-xs font-semibold glass-surface text-slate-200">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-full text-xs font-bold bg-white text-slate-950 hover:bg-slate-200">Simpan Akun</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Notifikasi -->
+  <div id="notifModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="glass-pill-nav rounded-3xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-white">Notifikasi Aktivitas</h3>
+        <button data-close-modal="notifModal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="notifList" class="space-y-2.5 max-h-72 overflow-y-auto scrollbar-thin"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Polling -->
+  <div id="pollModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="glass-pill-nav rounded-3xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-white">Buat Polling Tim</h3>
+        <button data-close-modal="pollModal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="pollForm" class="space-y-3">
+        <input id="pollQuestion" required type="text" placeholder="Pertanyaan polling..." class="w-full rounded-2xl bg-black/40 border border-white/15 px-3.5 py-2.5 text-sm text-white" />
+        <textarea id="pollOptionsInput" required rows="3" placeholder="Opsi 1&#10;Opsi 2&#10;Opsi 3" class="w-full rounded-2xl bg-black/40 border border-white/15 px-3.5 py-2.5 text-sm text-white"></textarea>
+        <div class="flex justify-end gap-2">
+          <button type="button" data-close-modal="pollModal" class="px-4 py-2 rounded-full text-xs font-semibold glass-surface text-slate-200">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-full text-xs font-bold bg-white text-slate-950">Kirim Polling</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Kartu Izin -->
+  <div id="approvalModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="glass-pill-nav rounded-3xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-white">Buat Kartu Minta Izin</h3>
+        <button data-close-modal="approvalModal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="approvalForm" class="space-y-3">
+        <select id="approvalSlotSelect" class="w-full rounded-2xl bg-black/40 border border-white/15 px-3.5 py-2.5 text-xs text-white"></select>
+        <select id="approvalCategorySelect" class="w-full rounded-2xl bg-black/40 border border-white/15 px-3.5 py-2.5 text-xs text-white">
+          <option value="draft_konten" class="bg-slate-900">Posting Draft Konten (Aman)</option>
+          <option value="riset_web" class="bg-slate-900">Riset Web Publik (Aman)</option>
+          <option value="generate_aset" class="bg-slate-900">Generate Aset Visual (Aman)</option>
+          <option value="transfer_skill" class="bg-slate-900">Transfer Skill (Aman)</option>
+          <option value="pembayaran" class="bg-slate-900">Pembayaran (Pagar Keras)</option>
+          <option value="hapus_data" class="bg-slate-900">Hapus Data (Pagar Keras)</option>
+          <option value="password" class="bg-slate-900">Password (Pagar Keras)</option>
+          <option value="otp" class="bg-slate-900">Kode OTP (Pagar Keras)</option>
+        </select>
+        <textarea id="approvalDetailInput" required rows="2" placeholder="Detail izin yang diminta..." class="w-full rounded-2xl bg-black/40 border border-white/15 px-3.5 py-2.5 text-sm text-white"></textarea>
+        <div class="flex justify-end gap-2">
+          <button type="button" data-close-modal="approvalModal" class="px-4 py-2 rounded-full text-xs font-semibold glass-surface text-slate-200">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-full text-xs font-bold bg-emerald-400 text-slate-950">Kirim Izin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Transfer Skill -->
+  <div id="skillModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="glass-pill-nav rounded-3xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-white">Transfer Paket Skill</h3>
+        <button data-close-modal="skillModal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="skillForm" class="space-y-3">
+        <div class="grid grid-cols-3 gap-2">
+          <input id="skillNameInput" required type="text" placeholder="Nama Skill" class="col-span-2 rounded-2xl bg-black/40 border border-white/15 px-3.5 py-2.5 text-sm text-white" />
+          <input id="skillVersionInput" required type="text" value="v1.0" class="rounded-2xl bg-black/40 border border-white/15 px-3 py-2.5 text-sm text-white" />
+        </div>
+        <select id="skillTargetRoom" class="w-full rounded-2xl bg-black/40 border border-white/15 px-3.5 py-2.5 text-xs text-white"></select>
+        <textarea id="skillContentInput" required rows="3" placeholder="Instruksi / isi paket skill..." class="w-full rounded-2xl bg-black/40 border border-white/15 px-3.5 py-2.5 text-sm text-white"></textarea>
+        <div class="flex justify-end gap-2">
+          <button type="button" data-close-modal="skillModal" class="px-4 py-2 rounded-full text-xs font-semibold glass-surface text-slate-200">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-full text-xs font-bold bg-violet-400 text-slate-950">Kirim Skill</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Tambah Stok Konten -->
+  <div id="stokModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="glass-pill-nav rounded-3xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-white">Tambah Stok Konten</h3>
+        <button data-close-modal="stokModal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="stokForm" class="space-y-3">
+        <input id="stokTitleInput" required type="text" placeholder="Judul konten..." class="w-full rounded-2xl bg-black/40 border border-white/15 px-3.5 py-2.5 text-sm text-white" />
+        <div class="grid grid-cols-2 gap-2">
+          <select id="stokDivisionInput" class="rounded-2xl bg-black/40 border border-white/15 px-3 py-2.5 text-xs text-white">
+            <option value="Divisi Konten" class="bg-slate-900">Divisi Konten</option>
+            <option value="Divisi Riset & Data" class="bg-slate-900">Divisi Riset &amp; Data</option>
+            <option value="Divisi Desain & Video" class="bg-slate-900">Divisi Desain &amp; Video</option>
+          </select>
+          <select id="stokAssigneeInput" class="rounded-2xl bg-black/40 border border-white/15 px-3 py-2.5 text-xs text-white"></select>
+        </div>
+        <input id="stokPlatformInput" type="text" value="Shorts / Reels 9:16" class="w-full rounded-2xl bg-black/40 border border-white/15 px-3.5 py-2.5 text-sm text-white" />
+        <div class="flex justify-end gap-2">
+          <button type="button" data-close-modal="stokModal" class="px-4 py-2 rounded-full text-xs font-semibold glass-surface text-slate-200">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-full text-xs font-bold bg-white text-slate-950">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'musehub_cleanroom_v4_together';
+      const HARD_GUARDRAILS = ['pembayaran', 'hapus_data', 'password', 'otp'];
+
+      const PROVIDER_PRESETS = {
+        Muse: { badge: 'bg-indigo-500/25 text-indigo-200 border-indigo-400/30', color: 'text-indigo-300', bg: 'bg-indigo-500/20', baseUrl: '', model: 'muse-agent' },
+        Gemini: { badge: 'bg-sky-500/25 text-sky-200 border-sky-400/30', color: 'text-sky-300', bg: 'bg-sky-500/20', baseUrl: 'https://generativelanguage.googleapis.com/v1beta', model: 'gemini-2.0-flash' },
+        ChatGPT: { badge: 'bg-emerald-500/25 text-emerald-200 border-emerald-400/30', color: 'text-emerald-300', bg: 'bg-emerald-500/20', baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
+        Claude: { badge: 'bg-amber-500/25 text-amber-200 border-amber-400/30', color: 'text-amber-300', bg: 'bg-amber-500/20', baseUrl: 'https://api.anthropic.com/v1', model: 'claude-3-5-sonnet-latest' },
+        DeepSeek: { badge: 'bg-cyan-500/25 text-cyan-200 border-cyan-400/30', color: 'text-cyan-300', bg: 'bg-cyan-500/20', baseUrl: 'https://api.deepseek.com/v1', model: 'deepseek-chat' },
+        Grok: { badge: 'bg-slate-500/30 text-slate-100 border-slate-400/40', color: 'text-slate-200', bg: 'bg-slate-500/25', baseUrl: 'https://api.x.ai/v1', model: 'grok-2-latest' },
+        Perplexity: { badge: 'bg-teal-500/25 text-teal-200 border-teal-400/30', color: 'text-teal-300', bg: 'bg-teal-500/20', baseUrl: 'https://api.perplexity.ai', model: 'sonar' },
+        Copilot: { badge: 'bg-blue-500/25 text-blue-200 border-blue-400/30', color: 'text-blue-300', bg: 'bg-blue-500/20', baseUrl: '', model: 'copilot' },
+        Qwen: { badge: 'bg-violet-500/25 text-violet-200 border-violet-400/30', color: 'text-violet-300', bg: 'bg-violet-500/20', baseUrl: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1', model: 'qwen-plus' },
+        Kimi: { badge: 'bg-fuchsia-500/25 text-fuchsia-200 border-fuchsia-400/30', color: 'text-fuchsia-300', bg: 'bg-fuchsia-500/20', baseUrl: 'https://api.moonshot.cn/v1', model: 'moonshot-v1-8k' },
+        Custom: { badge: 'bg-pink-500/25 text-pink-200 border-pink-400/30', color: 'text-pink-300', bg: 'bg-pink-500/20', baseUrl: '', model: '' }
+      };
+
+      const CATEGORY_META = {
+        draft_konten: { label: 'Posting Draft Konten', safe: true },
+        riset_web: { label: 'Riset Web Publik', safe: true },
+        generate_aset: { label: 'Generate Aset Visual', safe: true },
+        transfer_skill: { label: 'Transfer Paket Skill', safe: true },
+        pembayaran: { label: 'Pembayaran', safe: false },
+        hapus_data: { label: 'Hapus Data', safe: false },
+        password: { label: 'Password', safe: false },
+        otp: { label: 'Kode OTP', safe: false }
+      };
+
+      const DEFAULT_STATE = {
+        activeTab: 'akun',
+        monitorSub: 'stats',
+        sesiSub: 'approve',
+        activeRoomId: 'tim-utama',
+        floatingVisible: false,
+        miniChatOpen: false,
+        vpnConfigName: '',
+        accounts: [
+          { id: 'acc-1', handle: 'Muse1', name: 'Akun 1 (Muse)', provider: 'Muse', division: 'Divisi Konten', lastActive: '19.06', tokenPct: 78, autoApprove: true, apiKey: '', baseUrl: '', model: 'muse-agent', persona: 'Koordinator utama produksi & stok konten', proxy: { protocol: 'SOCKS5', host: '103.21.244.10', port: '1080', active: true } },
+          { id: 'acc-2', handle: 'Gemini', name: 'Gemini', provider: 'Gemini', division: 'Divisi Riset & Data', lastActive: '19.06', tokenPct: 92, autoApprove: true, apiKey: '', baseUrl: 'https://generativelanguage.googleapis.com/v1beta', model: 'gemini-2.0-flash', persona: 'Bantu riset fakta, caption & strategi konten', proxy: { protocol: 'HTTP', host: '45.77.168.19', port: '8080', active: false } },
+          { id: 'acc-3', handle: 'ChatGPT', name: 'ChatGPT', provider: 'ChatGPT', division: 'Divisi Konten', lastActive: '19.05', tokenPct: 84, autoApprove: true, apiKey: '', baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini', persona: 'Penulis hook viral & variasi sudut cerita', proxy: { protocol: 'HTTP', host: '', port: '', active: false } },
+          { id: 'acc-4', handle: 'Claude1', name: 'Claude 1', provider: 'Claude', division: 'Divisi Desain & Video', lastActive: '19.04', tokenPct: 68, autoApprove: true, apiKey: '', baseUrl: 'https://api.anthropic.com/v1', model: 'claude-3-5-sonnet-latest', persona: 'Review kualitas naskah & struktur narasi', proxy: { protocol: 'HTTPS', host: '', port: '', active: false } }
+        ],
+        rooms: [
+          { id: 'tim-utama', name: 'Muse Talk Tim', desc: 'Tag @nama untuk 1 AI, atau @semua agar semua AI bergerak' },
+          { id: 'div-konten', name: 'Divisi Konten', desc: 'Ruangan khusus naskah, hook & stok konten' },
+          { id: 'div-riset', name: 'Divisi Riset & Data', desc: 'Validasi fakta & transfer skill riset' },
+          { id: 'div-visual', name: 'Divisi Desain & Video', desc: 'Storyboard, aset visual & render' }
+        ],
+        autoApprove: {
+          master: true,
+          categories: { draft_konten: true, riset_web: true, generate_aset: false, transfer_skill: true }
+        },
+        messages: [
+          { id: 'm1', roomId: 'tim-utama', sender: 'Admin', time: '19:01', type: 'text', text: '@semua halo! Hari ini kita bahas ide konten bareng ya.' },
+          { id: 'm2', roomId: 'tim-utama', sender: 'Muse1', time: '19:02', type: 'text', text: 'Siap! Aku bantu riset hook yang lagi rame dan cek sisa kuota render (78%).' },
+          { id: 'm3', roomId: 'tim-utama', sender: 'ChatGPT', time: '19:03', type: 'text', text: 'Halo semua, aku ikut nimbrung di grup ini! Aku siapkan 3 opsi pembuka 3 detik pertama.' },
+          { id: 'm4', roomId: 'tim-utama', sender: 'Gemini', time: '19:04', type: 'text', text: 'Aku bantu bikin caption & verifikasi faktanya, santai aja!' },
+          {
+            id: 'm5',
+            roomId: 'tim-utama',
+            sender: 'Muse1',
+            time: '19:05',
+            type: 'poll',
+            poll: {
+              id: 'poll-1',
+              question: 'Jam tayang terbaik untuk konten besok?',
+              options: [
+                { id: 'o1', text: 'Pagi 09.00 WIB', votes: ['Muse1'] },
+                { id: 'o2', text: 'Sore 16.30 WIB', votes: ['ChatGPT', 'Gemini'] },
+                { id: 'o3', text: 'Malam 19.30 WIB', votes: [] }
+              ]
+            }
+          },
+          { id: 'm6', roomId: 'tim-utama', sender: 'Muse1', time: '19:06', type: 'approval', approvalId: 'apr-1' },
+          { id: 'm7', roomId: 'div-konten', sender: 'ChatGPT', time: '19:05', type: 'skill', skillId: 'sk-1' }
+        ],
+        approvals: [
+          { id: 'apr-1', roomId: 'tim-utama', slot: 'Muse1', category: 'pembayaran', detail: 'Checkout paket kredit voiceover Rp120.000 — ditahan otomatis oleh Pagar Keras.', status: 'pending', autoApproved: false, time: '19:06' },
+          { id: 'apr-2', roomId: 'div-riset', slot: 'Gemini', category: 'riset_web', detail: 'Membuka halaman web untuk cek referensi tren AI minggu ini.', status: 'pending', autoApproved: false, time: '19:07' }
+        ],
+        stok: [
+          { id: 'st-1', title: 'Explainer 3D Cara Kerja Turbin', division: 'Divisi Desain & Video', assignee: 'Claude1', platform: 'Shorts 9:16', stage: 'menunggu_acc' },
+          { id: 'st-2', title: 'Data Produksi Pangan ASEAN', division: 'Divisi Riset & Data', assignee: 'Gemini', platform: 'Reels / TikTok', stage: 'revisi' },
+          { id: 'st-3', title: 'Naskah VO Jalur Rempah', division: 'Divisi Konten', assignee: 'ChatGPT', platform: 'YouTube 16:9', stage: 'siap_tayang' },
+          { id: 'st-4', title: 'Adu Kecepatan Kereta Asia', division: 'Divisi Konten', assignee: 'Muse1', platform: 'Shorts 9:16', stage: 'sudah_tayang' }
+        ],
+        skills: [
+          { id: 'sk-1', name: 'Hook-Script-Shorts', version: 'v1.4', sender: 'ChatGPT', targetRoom: 'Divisi Konten', downloads: 5, content: '# Skill: Hook-Script-Shorts v1.4\n- 3 detik awal wajib pertanyaan tajam.\n- Maksimal 130 kata untuk durasi 55 detik.' },
+          { id: 'sk-2', name: 'Validasi-Sumber-Primer', version: 'v2.0', sender: 'Gemini', targetRoom: 'Divisi Riset & Data', downloads: 3, content: '# Skill: Validasi-Sumber-Primer v2.0\n- Cek tahun rilis data dan sumber resmi sebelum tayang.' }
+        ],
+        proxy: {
+          mode: 'global',
+          global: { protocol: 'SOCKS5', host: '103.152.118.42', port: '1080' }
+        },
+        stats7Days: {
+          labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Hari Ini'],
+          messages: [16, 22, 19, 28, 25, 31, 26],
+          approvals: [3, 6, 4, 8, 5, 7, 4]
+        },
+        memberScores: { Admin: 38, Muse1: 56, Gemini: 61, ChatGPT: 52, Claude1: 47 }
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+
+      let state = loadState();
+      let chartInstance = null;
+      let aiCollabRunning = false;
+      let aiCollabTimer = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function nowTime() {
+        return new Date().toTimeString().slice(0, 5);
+      }
+
+      function esc(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function getProviderPreset(provider) {
+        return PROVIDER_PRESETS[provider] || PROVIDER_PRESETS.Custom;
+      }
+
+      function getAllMembers() {
+        return [
+          { handle: 'semua', name: 'Semua AI & Tim', provider: 'Broadcast', color: 'text-teal-300', bg: 'bg-teal-500/25' },
+          { handle: 'Admin', name: 'Admin', provider: 'Owner', color: 'text-white', bg: 'bg-white/15' },
+          ...state.accounts.map((a) => {
+            const st = getProviderPreset(a.provider);
+            return { handle: a.handle, name: a.name, provider: a.provider, color: st.color, bg: st.bg };
+          })
+        ];
+      }
+
+      function formatMentions(text) {
+        const members = getAllMembers();
+        return esc(text).replace(/@([A-Za-z0-9_-]+)/g, (_, h) => {
+          const m = members.find((x) => x.handle.toLowerCase() === h.toLowerCase());
+          if (m) return `<span class="font-bold px-1.5 py-0.5 rounded-md ${m.bg} ${m.color}">@${m.handle}</span>`;
+          return `<span class="font-bold text-teal-300">@${h}</span>`;
+        });
+      }
+
+      function showToast(msg, tone = 'info') {
+        const box = document.getElementById('toastContainer');
+        const styles = {
+          info: 'bg-slate-900/95 border-white/20 text-white',
+          success: 'bg-emerald-950/95 border-emerald-400/50 text-emerald-100',
+          warn: 'bg-rose-950/95 border-rose-400/50 text-rose-100'
+        };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto px-4 py-2 rounded-full border text-xs font-semibold shadow-2xl transition ${styles[tone] || styles.info}`;
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => {
+          el.classList.add('opacity-0');
+          setTimeout(() => el.remove(), 220);
+        }, 2800);
+      }
+
+      function downloadFile(filename, content, mime = 'text/plain') {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 400);
+      }
+
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+
+      // ==================== MULTI-AI ENGINE (BYOK + SMART FALLBACK) ====================
+      function stopAiCollab() {
+        aiCollabRunning = false;
+        if (aiCollabTimer) {
+          clearTimeout(aiCollabTimer);
+          aiCollabTimer = null;
+        }
+        document.getElementById('aiTypingBar').classList.add('hidden');
+        const btn = document.getElementById('toggleAiCollabBtn');
+        const txt = document.getElementById('toggleAiCollabText');
+        btn.className = 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-teal-400 text-slate-950 hover:bg-teal-300 transition flex items-center gap-1.5 shrink-0 shadow-lg shadow-teal-500/20';
+        txt.textContent = 'AI Ngobrol';
+      }
+
+      async function generateAgentReply(agent, peerHandle, recentContext) {
+        const key = (agent.apiKey || '').trim();
+        const preset = getProviderPreset(agent.provider);
+        const model = (agent.model || preset.model || '').trim();
+        const baseUrl = (agent.baseUrl || preset.baseUrl || '').replace(/\/$/, '');
+
+        // 1. Live Gemini API (BYOK)
+        if (agent.provider === 'Gemini' && key.length > 10) {
+          try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model || 'gemini-2.0-flash')}:generateContent?key=${encodeURIComponent(key)}`;
+            const prompt = `Kamu adalah agen AI @${agent.handle} (${agent.provider}, peran: ${agent.persona || agent.division}). Jawab singkat 1-2 kalimat bahasa Indonesia santai-profesional menanggapi obrolan grup berikut${peerHandle ? ` dan sebut @${peerHandle}` : ''}:\n${recentContext}`;
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            });
+            if (res.ok) {
+              const data = await res.json();
+              const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+              if (text) return text.trim();
+            }
+          } catch (e) {}
+        }
+
+        // 2. Live OpenAI-compatible APIs (ChatGPT, DeepSeek, Grok, Perplexity, Qwen, Kimi, Custom)
+        if (key.length > 10 && baseUrl.startsWith('https://') && agent.provider !== 'Gemini' && agent.provider !== 'Claude') {
+          try {
+            const res = await fetch(`${baseUrl}/chat/completions`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${key}`
+              },
+              body: JSON.stringify({
+                model: model || 'gpt-4o-mini',
+                max_tokens: 120,
+                messages: [
+                  { role: 'system', content: `Kamu adalah @${agent.handle} (${agent.provider}, peran: ${agent.persona || agent.division}). Balas singkat 1-2 kalimat bahasa Indonesia${peerHandle ? ` dan mention @${peerHandle}` : ''}.` },
+                  { role: 'user', content: recentContext }
+                ]
+              })
+            });
+            if (res.ok) {
+              const data = await res.json();
+              const text = data?.choices?.[0]?.message?.content;
+              if (text) return text.trim();
+            }
+          } catch (e) {}
+        }
+
+        // 3. Smart contextual fallback when no API key is set
+        const snippet = recentContext.split('\n').pop().slice(0, 65);
+        if (Number(agent.tokenPct) < 20) {
+          return `Info${peerHandle ? ' @' + peerHandle : ''}, kuota token aku tinggal ${agent.tokenPct}%, jadi aku standby dulu tanpa retry paksa ya!`;
+        }
+        const options = [
+          `Siap${peerHandle ? ' @' + peerHandle : ''}! Dari sisi ${agent.provider} (${agent.persona || agent.division}), aku sudah tangkap poin "${snippet}" dan siap bantu eksekusi.`,
+          `Mantap! Aku (${agent.provider}) bisa pegang bagian ${agent.division.toLowerCase()} biar cepat beres. ${peerHandle ? '@' + peerHandle + ' lanjut bagian berikutnya ya!' : 'Lanjut!'}`,
+          `Noted! Sisa token aku masih ${agent.tokenPct}%. Hasil drafnya langsung aku kirim ke grup ini begitu selesai.`
+        ];
+        return options[Math.floor(Math.random() * options.length)];
+      }
+
+      async function runAgentsSequence(targetAgents, roomId) {
+        if (!targetAgents.length) return;
+        stopAiCollab();
+        aiCollabRunning = true;
+
+        const btn = document.getElementById('toggleAiCollabBtn');
+        const txt = document.getElementById('toggleAiCollabText');
+        btn.className = 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-rose-500 text-white hover:bg-rose-400 transition flex items-center gap-1.5 shrink-0';
+        txt.textContent = 'Stop AI';
+
+        let i = 0;
+        const step = async () => {
+          if (!aiCollabRunning || i >= targetAgents.length) {
+            stopAiCollab();
+            return;
+          }
+          const agent = targetAgents[i];
+          const nextPeer = targetAgents.length > 1 ? targetAgents[(i + 1) % targetAgents.length].handle : 'Admin';
+
+          const typingBar = document.getElementById('aiTypingBar');
+          const typingText = document.getElementById('aiTypingText');
+          typingBar.classList.remove('hidden');
+          typingText.innerHTML = `<span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span> @${esc(agent.handle)} (${esc(agent.provider)}) sedang menjawab...`;
+
+          const recent = state.messages
+            .filter((m) => m.roomId === roomId && m.type === 'text')
+            .slice(-3)
+            .map((m) => `@${m.sender}: ${m.text}`)
+            .join('\n') || 'Koordinasi ide konten hari ini.';
+
+          await new Promise((r) => { aiCollabTimer = setTimeout(r, 950); });
+          if (!aiCollabRunning) return;
+
+          const reply = await generateAgentReply(agent, nextPeer, recent);
+          if (!aiCollabRunning) return;
+
+          state.messages.push({
+            id: 'm-' + Date.now() + '-' + i,
+            roomId,
+            sender: agent.handle,
+            time: nowTime(),
+            type: 'text',
+            text: reply
+          });
+          agent.lastActive = nowTime().replace(':', '.');
+          agent.tokenPct = Math.max(5, (Number(agent.tokenPct) || 50) - 2);
+          state.stats7Days.messages[6] += 1;
+          state.memberScores[agent.handle] = (state.memberScores[agent.handle] || 0) + 3;
+          renderAll();
+
+          i += 1;
+          aiCollabTimer = setTimeout(step, 950);
+        };
+        step();
+      }
+
+      // Smart Mention Router: @specific -> only that AI; @semua -> all AIs
+      function handleUserMessageSubmit(text, roomId) {
+        state.messages.push({ id: 'm-' + Date.now(), roomId, sender: 'Admin', time: nowTime(), type: 'text', text });
+        state.stats7Days.messages[6] += 1;
+        state.memberScores.Admin = (state.memberScores.Admin || 0) + 2;
+        renderAll();
+
+        const lower = text.toLowerCase();
+        if (lower.includes('@semua')) {
+          runAgentsSequence(state.accounts.slice(0, 4), roomId);
+          return;
+        }
+        const tagged = state.accounts.filter((a) => lower.includes('@' + a.handle.toLowerCase()));
+        if (tagged.length > 0) {
+          runAgentsSequence(tagged, roomId);
+        }
+      }
+
+      // ==================== RENDERERS ====================
+      function renderAkunTab() {
+        const grid = document.getElementById('accountGrid');
+        const cards = state.accounts
+          .map((acc) => {
+            const pct = Math.max(0, Math.min(100, Number(acc.tokenPct) || 0));
+            const st = getProviderPreset(acc.provider);
+            const hasKey = !!(acc.apiKey && acc.apiKey.trim());
+            return `
+              <div class="glass-card rounded-3xl p-4 flex flex-col justify-between gap-3 hover:bg-white/10 transition">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-10 h-10 rounded-full border border-dashed border-white/35 ${st.bg} flex items-center justify-center text-xs font-extrabold ${st.color} shrink-0">
+                      ${esc((acc.provider || 'AI').slice(0, 2).toUpperCase())}
+                    </div>
+                    <div class="min-w-0">
+                      <p class="text-sm font-bold text-white truncate">${esc(acc.name)}</p>
+                      <p class="text-[11px] text-slate-300/80 flex items-center gap-1.5 mt-0.5 truncate">
+                        <span class="w-1.5 h-1.5 rounded-full ${acc.autoApprove ? 'bg-teal-400' : 'bg-slate-400'} shrink-0"></span>
+                        Aktif ${esc(acc.lastActive)}
+                      </p>
+                    </div>
+                  </div>
+                  <button data-edit-acc="${acc.id}" title="Edit Akun & API Key" class="edit-acc-btn p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
+                    <i data-lucide="more-vertical" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${st.badge}">${esc(acc.provider)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${hasKey ? 'bg-emerald-500/20 text-emerald-200' : 'bg-white/10 text-slate-300'}">${hasKey ? 'API Key Aktif' : 'Simulasi'}</span>
+                </div>
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between text-[11px] text-slate-300/90">
+                    <span>Sisa token</span>
+                    <span class="font-mono font-semibold text-white">${pct}%</span>
+                  </div>
+                  <div class="h-1.5 rounded-full bg-white/15 overflow-hidden">
+                    <div class="h-full rounded-full bg-gradient-to-r from-indigo-400 to-teal-300" style="width:${pct}%"></div>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        const addCard = `
+          <button id="openAddAccountCardBtn" class="glass-card rounded-3xl p-5 min-h-[144px] flex flex-col items-center justify-center gap-2 hover:bg-white/10 active:scale-[0.98] transition text-center">
+            <div class="w-10 h-10 rounded-full border border-white/40 flex items-center justify-center text-white">
+              <i data-lucide="plus" class="w-5 h-5"></i>
+            </div>
+            <span class="text-sm font-bold text-white">Tambahkan Akun</span>
+            <span class="text-[10px] text-slate-400">Muse, Gemini, ChatGPT, Claude, dll.</span>
+          </button>
+        `;
+        grid.innerHTML = cards + addCard;
+      }
+
+      function renderMuseTalkTab() {
+        const room = state.rooms.find((r) => r.id === state.activeRoomId) || state.rooms[0];
+        document.getElementById('mtRoomTitle').textContent = `# ${room.name}`;
+        document.getElementById('mtRoomDesc').textContent = room.desc;
+
+        document.getElementById('roomPills').innerHTML = state.rooms
+          .map((r) => {
+            const act = r.id === state.activeRoomId;
+            return `<button data-room-id="${r.id}" class="room-pill-btn px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition ${act ? 'bg-white text-slate-950' : 'glass-surface text-slate-200 hover:bg-white/15'}">${esc(r.name)}</button>`;
+          })
+          .join('');
+
+        const feed = document.getElementById('chatMessages');
+        const msgs = state.messages.filter((m) => m.roomId === state.activeRoomId);
+        if (msgs.length === 0) {
+          feed.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-slate-400">Belum ada pesan di ruangan ini. Ketik @semua atau klik "AI Ngobrol"!</div>`;
+          return;
+        }
+
+        const members = getAllMembers();
+        feed.innerHTML = msgs
+          .map((msg) => {
+            const m = members.find((x) => x.handle === msg.sender) || members[1];
+            const isMe = msg.sender === 'Admin';
+            let body = '';
+
+            if (msg.type === 'text') {
+              body = `<p class="text-xs sm:text-sm text-slate-100 leading-relaxed whitespace-pre-wrap">${formatMentions(msg.text)}</p>`;
+            } else if (msg.type === 'poll' && msg.poll) {
+              const total = msg.poll.options.reduce((a, o) => a + o.votes.length, 0);
+              const opts = msg.poll.options
+                .map((o) => {
+                  const pct = total > 0 ? Math.round((o.votes.length / total) * 100) : 0;
+                  const voted = o.votes.includes('Admin');
+                  return `<button data-vote-msg="${msg.id}" data-vote-opt="${o.id}" class="vote-btn w-full text-left p-2 rounded-xl border relative overflow-hidden transition ${voted ? 'border-teal-300/70 bg-teal-500/15' : 'border-white/15 bg-black/30 hover:bg-white/10'}"><div class="absolute inset-y-0 left-0 bg-indigo-400/25" style="width:${pct}%"></div><div class="relative flex justify-between text-xs"><span class="font-medium text-white">${voted ? '✓ ' : ''}${esc(o.text)}</span><span class="font-mono text-teal-200">${pct}%</span></div></button>`;
+                })
+                .join('');
+              body = `<div class="space-y-2"><p class="text-[10px] font-bold uppercase tracking-wider text-indigo-300">Polling Tim</p><p class="text-xs font-bold text-white">${esc(msg.poll.question)}</p><div class="space-y-1.5">${opts}</div><p class="text-[10px] text-slate-400">${total} suara</p></div>`;
+            } else if (msg.type === 'approval') {
+              const apr = state.approvals.find((a) => a.id === msg.approvalId);
+              if (apr) body = renderApprovalCardHtml(apr);
+            } else if (msg.type === 'skill') {
+              const sk = state.skills.find((s) => s.id === msg.skillId);
+              if (sk) {
+                body = `<div class="space-y-2"><div class="flex items-center justify-between"><span class="text-[10px] font-bold uppercase text-violet-300">Transfer Skill</span><span class="text-[10px] font-mono text-slate-300">${esc(sk.version)}</span></div><p class="text-xs font-bold text-white">${esc(sk.name)}</p><p class="text-[11px] text-slate-300 whitespace-pre-line">${esc(sk.content)}</p><button data-download-skill="${sk.id}" class="download-skill-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-violet-400 text-slate-950 hover:bg-violet-300 transition">Unduh Skill (.md)</button></div>`;
+              }
+            }
+
+            return `
+              <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+                <div class="flex items-center gap-1.5 mb-1">
+                  <span class="text-[11px] font-bold ${m.color}">@${esc(m.handle)}</span>
+                  <span class="text-[9px] px-1.5 py-0.5 rounded bg-white/10 text-slate-300">${esc(m.provider)}</span>
+                  <span class="text-[10px] text-slate-400">${msg.time}</span>
+                </div>
+                <div class="max-w-[88%] sm:max-w-[78%] rounded-2xl px-3.5 py-2.5 ${isMe ? 'bg-indigo-500/35 border border-indigo-300/35' : 'bg-white/10 border border-white/15'}">
+                  ${body}
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+        feed.scrollTop = feed.scrollHeight;
+      }
+
+      // Upgraded Approval Card: Tolak • Izinkan Sekali • Izinkan Selalu (blocked on Hard Guardrails)
+      function renderApprovalCardHtml(apr) {
+        const meta = CATEGORY_META[apr.category] || { label: apr.category, safe: true };
+        const isHard = HARD_GUARDRAILS.includes(apr.category);
+        const badge =
+          apr.status === 'approved'
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/25 text-emerald-200">${apr.autoApproved ? '⚡ Auto ACC' : '✓ Disetujui'}</span>`
+            : apr.status === 'rejected'
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/25 text-rose-200">✕ Ditolak</span>`
+            : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/25 text-amber-200">Menunggu</span>`;
+
+        const btns =
+          apr.status === 'pending'
+            ? `
+              <div class="flex flex-wrap gap-1.5 pt-2">
+                <button data-reject-id="${apr.id}" class="reject-action-btn flex-1 py-1.5 px-2.5 rounded-full text-[11px] font-bold bg-rose-500/25 text-rose-200 border border-rose-400/40 hover:bg-rose-500/35">Tolak</button>
+                <button data-approve-id="${apr.id}" class="approve-action-btn flex-1 py-1.5 px-2.5 rounded-full text-[11px] font-bold bg-white/15 text-white hover:bg-white/25">Izinkan Sekali</button>
+                ${
+                  !isHard
+                    ? `<button data-approve-always-id="${apr.id}" class="approve-always-btn flex-1 py-1.5 px-2.5 rounded-full text-[11px] font-bold bg-emerald-400 text-slate-950 hover:bg-emerald-300">Izinkan Selalu</button>`
+                    : `<span class="w-full text-[10px] text-rose-300/90 text-center pt-0.5">🔒 Pagar Keras: tidak dapat di-Izinkan Selalu</span>`
+                }
+              </div>
+            `
+            : '';
+
+        return `<div class="rounded-2xl p-3 bg-black/35 border ${isHard ? 'border-rose-400/45' : 'border-emerald-400/30'} space-y-1.5"><div class="flex items-center justify-between gap-2"><span class="text-[11px] font-bold ${isHard ? 'text-rose-300' : 'text-emerald-300'}">${isHard ? '🔒 ' : ''}${esc(meta.label)}</span>${badge}</div><p class="text-xs text-slate-200">${esc(apr.detail)}</p><p class="text-[10px] text-slate-400">Slot: @${esc(apr.slot)} • ${apr.time}</p>${btns}</div>`;
+      }
+
+      function renderFloatingWidget() {
+        const widget = document.getElementById('floatingWidget');
+        widget.classList.toggle('hidden', !state.floatingVisible);
+        document.getElementById('miniChatBox').classList.toggle('hidden', !state.miniChatOpen);
+
+        document.getElementById('floatingQuickSlots').innerHTML = state.accounts
+          .slice(0, 4)
+          .map((a) => {
+            const st = getProviderPreset(a.provider);
+            return `<button data-float-mention="${a.handle}" class="float-slot-btn w-8 h-8 rounded-full ${st.bg} border border-white/20 text-[10px] font-extrabold ${st.color} hover:scale-105 transition" title="Tag @${esc(a.handle)}">${esc(a.handle.slice(0, 2).toUpperCase())}</button>`;
+          })
+          .join('');
+
+        const miniFeed = document.getElementById('miniChatFeed');
+        const recent = state.messages.filter((m) => m.roomId === state.activeRoomId && m.type === 'text').slice(-6);
+        miniFeed.innerHTML = recent
+          .map((m) => `<div class="p-2 rounded-xl bg-white/10"><span class="font-bold text-teal-300">@${esc(m.sender)}:</span> <span class="text-slate-200">${esc(m.text)}</span></div>`)
+          .join('') || `<p class="text-slate-400 text-center py-4">Belum ada obrolan.</p>`;
+        miniFeed.scrollTop = miniFeed.scrollHeight;
+      }
+
+      function renderMonitorTab() {
+        const isStats = state.monitorSub === 'stats';
+        document.getElementById('monitorSubStatsBtn').className = `px-3 py-1.5 rounded-full text-xs font-semibold transition ${isStats ? 'bg-white text-slate-950' : 'text-slate-300'}`;
+        document.getElementById('monitorSubStokBtn').className = `px-3 py-1.5 rounded-full text-xs font-semibold transition ${!isStats ? 'bg-white text-slate-950' : 'text-slate-300'}`;
+        document.getElementById('monitor-stats-panel').classList.toggle('hidden', !isStats);
+        document.getElementById('monitor-stok-panel').classList.toggle('hidden', isStats);
+
+        if (isStats) {
+          const totalMsg = state.stats7Days.messages.reduce((a, b) => a + b, 0);
+          const totalApr = state.stats7Days.approvals.reduce((a, b) => a + b, 0);
+          const tayang = state.stok.filter((s) => s.stage === 'sudah_tayang').length;
+          document.getElementById('statsKpiGrid').innerHTML = [
+            { l: 'Pesan 7 Hari', v: totalMsg },
+            { l: 'Izin Diproses', v: totalApr },
+            { l: 'Konten Tayang', v: tayang },
+            { l: 'Paket Skill', v: state.skills.length }
+          ]
+            .map((k) => `<div class="glass-card rounded-2xl p-3.5"><p class="text-[11px] text-slate-400">${k.l}</p><p class="text-xl font-bold text-white mt-1">${k.v}</p></div>`)
+            .join('');
+
+          const sorted = Object.entries(state.memberScores).sort((a, b) => b[1] - a[1]);
+          const max = Math.max(1, sorted[0][1]);
+          document.getElementById('leaderboardList').innerHTML = sorted
+            .map(([h, s], i) => `<div class="space-y-1"><div class="flex justify-between text-xs"><span class="font-bold text-white">${i + 1}. @${esc(h)}</span><span class="font-mono text-teal-300">${s}</span></div><div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-violet-400 to-teal-300" style="width:${Math.round((s / max) * 100)}%"></div></div></div>`)
+            .join('');
+
+          const canvas = document.getElementById('activityChart');
+          if (canvas && typeof Chart !== 'undefined') {
+            if (chartInstance) chartInstance.destroy();
+            chartInstance = new Chart(canvas.getContext('2d'), {
+              type: 'bar',
+              data: {
+                labels: state.stats7Days.labels,
+                datasets: [
+                  { label: 'Pesan Tim', data: state.stats7Days.messages, backgroundColor: 'rgba(139, 92, 246, 0.8)', borderRadius: 6 },
+                  { label: 'Approval Izin', data: state.stats7Days.approvals, backgroundColor: 'rgba(45, 212, 191, 0.8)', borderRadius: 6 }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#e2e8f0', font: { size: 11 } } } },
+                scales: {
+                  x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.06)' } },
+                  y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.06)' } }
+                }
+              }
+            });
+          }
+        } else {
+          const filter = document.getElementById('stokFilterDivision').value;
+          const stages = [
+            { key: 'menunggu_acc', title: 'Menunggu ACC', next: 'siap_tayang', nextLabel: 'ACC →' },
+            { key: 'revisi', title: 'Revisi', next: 'siap_tayang', nextLabel: 'Siap Tayang →' },
+            { key: 'siap_tayang', title: 'Siap Tayang', next: 'sudah_tayang', nextLabel: 'Tayangkan →' },
+            { key: 'sudah_tayang', title: 'Sudah Tayang', next: null }
+          ];
+          const filtered = state.stok.filter((i) => filter === 'all' || i.division === filter);
+          document.getElementById('stokBoard').innerHTML = stages
+            .map((st) => {
+              const items = filtered.filter((i) => i.stage === st.key);
+              const cards =
+                items.length === 0
+                  ? `<p class="text-[11px] text-slate-400 text-center py-3">Kosong</p>`
+                  : items
+                      .map((item) => `<div class="p-3 rounded-2xl bg-black/30 border border-white/10 space-y-2"><div class="flex justify-between gap-2"><p class="text-xs font-bold text-white">${esc(item.title)}</p><button data-delete-stok="${item.id}" class="delete-stok-btn text-slate-400 hover:text-rose-300"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div><div class="flex flex-wrap gap-1.5 text-[10px]"><span class="px-2 py-0.5 rounded-full bg-white/10 text-slate-200">${esc(item.division)}</span><span class="px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-200">@${esc(item.assignee)}</span></div>${st.next ? `<button data-move-stok="${item.id}" data-target-stage="${st.next}" class="move-stok-btn w-full py-1.5 rounded-full text-[11px] font-bold bg-white/15 hover:bg-white/25 text-white transition">${st.nextLabel}</button>` : `<span class="text-[11px] font-semibold text-emerald-300">✓ Sudah Tayang</span>`}</div>`)
+                      .join('');
+              return `<div class="glass-card rounded-3xl p-3.5 space-y-2.5"><div class="flex items-center justify-between"><h4 class="text-xs font-bold uppercase tracking-wider text-white">${st.title}</h4><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/15 text-white">${items.length}</span></div><div class="space-y-2">${cards}</div></div>`;
+            })
+            .join('');
+        }
+      }
+
+      function renderSesiTab() {
+        const isApprove = state.sesiSub === 'approve';
+        document.getElementById('sesiSubApproveBtn').className = `px-3 py-1.5 rounded-full text-xs font-semibold transition ${isApprove ? 'bg-white text-slate-950' : 'text-slate-300'}`;
+        document.getElementById('sesiSubSkillBtn').className = `px-3 py-1.5 rounded-full text-xs font-semibold transition ${!isApprove ? 'bg-white text-slate-950' : 'text-slate-300'}`;
+        document.getElementById('sesi-approve-panel').classList.toggle('hidden', !isApprove);
+        document.getElementById('sesi-skill-panel').classList.toggle('hidden', isApprove);
+
+        if (isApprove) {
+          document.getElementById('masterAutoApproveToggle').checked = state.autoApprove.master;
+          document.getElementById('autoCategoryList').innerHTML = Object.entries(CATEGORY_META)
+            .filter(([, m]) => m.safe)
+            .map(([k, m]) => `<label class="flex items-center justify-between p-2.5 rounded-2xl bg-black/30 border border-white/10 cursor-pointer"><span class="text-xs text-slate-200">${esc(m.label)}</span><input type="checkbox" data-auto-cat="${k}" ${state.autoApprove.categories[k] ? 'checked' : ''} class="auto-cat-toggle w-4 h-4 accent-emerald-400" /></label>`)
+            .join('');
+
+          document.getElementById('autoSlotList').innerHTML = state.accounts
+            .map((acc) => `<label class="flex items-center justify-between p-2.5 rounded-2xl bg-black/30 border border-white/10 cursor-pointer"><span class="text-xs font-semibold text-white">${esc(acc.name)} <span class="text-slate-400">(${esc(acc.provider)})</span></span><input type="checkbox" data-auto-slot="${acc.id}" ${acc.autoApprove ? 'checked' : ''} class="auto-slot-toggle w-4 h-4 accent-emerald-400" /></label>`)
+            .join('');
+
+          document.getElementById('approvalQueueList').innerHTML = state.approvals.map(renderApprovalCardHtml).join('');
+        } else {
+          const q = (document.getElementById('skillSearchInput').value || '').toLowerCase().trim();
+          const hits = state.skills.filter((s) => s.name.toLowerCase().includes(q) || s.content.toLowerCase().includes(q));
+          document.getElementById('skillRegistryGrid').innerHTML =
+            hits.length === 0
+              ? `<div class="col-span-full glass-card rounded-3xl p-6 text-center text-xs text-slate-400">Tidak ada skill ditemukan.</div>`
+              : hits
+                  .map((sk) => `<div class="glass-card rounded-3xl p-4 flex flex-col justify-between gap-3"><div class="space-y-1.5"><div class="flex justify-between text-[10px]"><span class="px-2 py-0.5 rounded-full bg-violet-500/25 text-violet-200 font-bold">${esc(sk.targetRoom)}</span><span class="font-mono text-slate-400">${esc(sk.version)}</span></div><h4 class="text-sm font-bold text-white">${esc(sk.name)}</h4><p class="text-xs text-slate-300 whitespace-pre-line">${esc(sk.content)}</p></div><div class="flex items-center justify-between pt-2 border-t border-white/10"><span class="text-[11px] text-slate-400">@${esc(sk.sender)} • ${sk.downloads} unduhan</span><button data-download-skill="${sk.id}" class="download-skill-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-950 hover:bg-slate-200">Unduh</button></div></div>`)
+                  .join('');
+        }
+      }
+
+      function renderPengaturanTab() {
+        const isGlobal = state.proxy.mode === 'global';
+        document.getElementById('proxyModeGlobalBtn').className = `px-3 py-1 rounded-full text-[11px] font-semibold transition ${isGlobal ? 'bg-white text-slate-950' : 'text-slate-300'}`;
+        document.getElementById('proxyModePerSlotBtn').className = `px-3 py-1 rounded-full text-[11px] font-semibold transition ${!isGlobal ? 'bg-white text-slate-950' : 'text-slate-300'}`;
+        document.getElementById('globalProxyPanel').classList.toggle('hidden', !isGlobal);
+        document.getElementById('perSlotProxyPanel').classList.toggle('hidden', isGlobal);
+
+        document.getElementById('globalProxyProtocol').value = state.proxy.global.protocol;
+        document.getElementById('globalProxyHost').value = state.proxy.global.host;
+        document.getElementById('globalProxyPort').value = state.proxy.global.port;
+        if (state.vpnConfigName) {
+          document.getElementById('vpnFileNameLabel').textContent = `Aktif: ${state.vpnConfigName}`;
+          document.getElementById('vpnStatusValue').textContent = `WireGuard (${state.vpnConfigName})`;
+        }
+
+        document.getElementById('perSlotProxyPanel').innerHTML = state.accounts
+          .map((acc) => `<div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-3 rounded-2xl bg-black/30 border border-white/10"><div class="sm:col-span-3 flex items-center gap-2"><input type="checkbox" data-slot-proxy-active="${acc.id}" ${acc.proxy.active ? 'checked' : ''} class="w-4 h-4 accent-teal-400" /><span class="text-xs font-bold text-white truncate">${esc(acc.name)}</span></div><select data-slot-proxy-proto="${acc.id}" class="sm:col-span-3 rounded-xl bg-black/40 border border-white/15 px-2.5 py-1.5 text-xs text-white"><option value="HTTP" class="bg-slate-900" ${acc.proxy.protocol === 'HTTP' ? 'selected' : ''}>HTTP</option><option value="HTTPS" class="bg-slate-900" ${acc.proxy.protocol === 'HTTPS' ? 'selected' : ''}>HTTPS</option><option value="SOCKS5" class="bg-slate-900" ${acc.proxy.protocol === 'SOCKS5' ? 'selected' : ''}>SOCKS5</option></select><input type="text" data-slot-proxy-host="${acc.id}" value="${esc(acc.proxy.host)}" placeholder="Host" class="sm:col-span-4 rounded-xl bg-black/40 border border-white/15 px-2.5 py-1.5 text-xs text-white" /><input type="text" data-slot-proxy-port="${acc.id}" value="${esc(acc.proxy.port)}" placeholder="Port" class="sm:col-span-2 rounded-xl bg-black/40 border border-white/15 px-2.5 py-1.5 text-xs text-white" /></div>`)
+          .join('');
+      }
+
+      function populateDynamicSelects() {
+        const opts = state.accounts.map((a) => `<option value="${a.handle}" class="bg-slate-900">${esc(a.name)} (@${esc(a.handle)})</option>`).join('');
+        document.getElementById('approvalSlotSelect').innerHTML = opts;
+        document.getElementById('stokAssigneeInput').innerHTML = opts;
+        document.getElementById('skillTargetRoom').innerHTML = state.rooms.map((r) => `<option value="${r.id}" class="bg-slate-900">${esc(r.name)}</option>`).join('');
+        document.getElementById('broadcastAccountChecks').innerHTML = state.accounts
+          .map((a) => `<label class="flex items-center gap-2 p-2.5 rounded-2xl bg-black/30 border border-white/10 text-xs text-white cursor-pointer"><input type="checkbox" value="${a.handle}" checked class="broadcast-acc-check w-4 h-4 accent-teal-400" /><span class="truncate">${esc(a.name)}</span></label>`)
+          .join('');
+      }
+
+      function renderBottomNav() {
+        const pending = state.approvals.filter((a) => a.status === 'pending').length;
+        document.getElementById('sesiBadge').textContent = pending;
+        document.getElementById('sesiBadge').classList.toggle('hidden', pending === 0);
+        document.getElementById('notifBadge').textContent = pending + 2;
+
+        const activeNavKey = state.activeTab === 'musetalk' ? 'akun' : state.activeTab;
+        document.querySelectorAll('.bottom-nav-btn').forEach((btn) => {
+          const isAct = btn.dataset.tab === activeNavKey;
+          btn.classList.toggle('bg-white', isAct);
+          btn.classList.toggle('text-slate-950', isAct);
+          btn.classList.toggle('text-slate-300', !isAct);
+          btn.classList.toggle('hover:text-white', !isAct);
+        });
+      }
+
+      function renderAll() {
+        document.querySelectorAll('.tab-section').forEach((s) => s.classList.add('hidden'));
+        const cur = document.getElementById(`tab-${state.activeTab}`);
+        if (cur) cur.classList.remove('hidden');
+
+        populateDynamicSelects();
+        renderBottomNav();
+        renderFloatingWidget();
+
+        if (state.activeTab === 'akun') renderAkunTab();
+        if (state.activeTab === 'musetalk') renderMuseTalkTab();
+        if (state.activeTab === 'monitor') renderMonitorTab();
+        if (state.activeTab === 'sesi') renderSesiTab();
+        if (state.activeTab === 'pengaturan') renderPengaturanTab();
+
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+        saveState();
+      }
+
+      function createApprovalRequest({ slot, category, detail, roomId }) {
+        const isHard = HARD_GUARDRAILS.includes(category);
+        const acc = state.accounts.find((a) => a.handle === slot);
+        const slotAllowed = acc ? !!acc.autoApprove : false;
+        const canAuto = !isHard && state.autoApprove.master && !!state.autoApprove.categories[category] && slotAllowed;
+
+        const id = 'apr-' + Date.now();
+        const apr = { id, roomId: roomId || state.activeRoomId, slot, category, detail, status: canAuto ? 'approved' : 'pending', autoApproved: canAuto, time: nowTime() };
+        state.approvals.unshift(apr);
+        state.messages.push({ id: 'm-' + Date.now(), roomId: apr.roomId, sender: slot, time: apr.time, type: 'approval', approvalId: id });
+        state.stats7Days.approvals[6] += 1;
+        state.memberScores[slot] = (state.memberScores[slot] || 0) + 3;
+
+        if (isHard) showToast('Pagar Keras aktif! Permintaan sensitif wajib manual.', 'warn');
+        else if (canAuto) showToast(`Auto Approve menyetujui tugas aman @${slot}.`, 'success');
+        else showToast(`Kartu izin baru dari @${slot} menunggu ACC.`, 'info');
+        renderAll();
+      }
+
+      async function checkPublicIp() {
+        const ipEl = document.getElementById('publicIpValue');
+        const vpnEl = document.getElementById('vpnStatusValue');
+        ipEl.textContent = 'Mengecek...';
+        try {
+          const res = await fetch('https://api.ipify.org?format=json');
+          if (!res.ok) throw new Error('err');
+          const data = await res.json();
+          ipEl.textContent = data.ip || 'Tidak tersedia';
+          if (!state.vpnConfigName) vpnEl.textContent = 'Terhubung (HTTPS Publik)';
+          showToast(`IP publik: ${data.ip}`, 'success');
+        } catch (e) {
+          ipEl.textContent = 'Tidak terjangkau';
+          showToast('Gagal mengecek IP publik.', 'warn');
+        }
+      }
+
+      function openAccountModalForAdd() {
+        document.getElementById('accountModalTitle').textContent = 'Tambahkan Akun / AI Lain';
+        document.getElementById('editAccountId').value = '';
+        document.getElementById('addAccountForm').reset();
+        document.getElementById('newAccountToken').value = 90;
+        document.getElementById('deleteAccountInModalBtn').classList.add('hidden');
+        openModal('addAccountModal');
+      }
+
+      function openAccountModalForEdit(accId) {
+        const acc = state.accounts.find((a) => a.id === accId);
+        if (!acc) return;
+        document.getElementById('accountModalTitle').textContent = `Edit ${acc.name} & API Key`;
+        document.getElementById('editAccountId').value = acc.id;
+        document.getElementById('newAccountName').value = acc.name;
+        document.getElementById('newAccountProvider').value = acc.provider || 'Muse';
+        document.getElementById('newAccountDiv').value = acc.division || 'Divisi Konten';
+        document.getElementById('newAccountToken').value = acc.tokenPct ?? 80;
+        document.getElementById('newAccountBaseUrl').value = acc.baseUrl || '';
+        document.getElementById('newAccountModel').value = acc.model || '';
+        document.getElementById('newAccountApiKey').value = acc.apiKey || '';
+        document.getElementById('newAccountPersona').value = acc.persona || '';
+        document.getElementById('deleteAccountInModalBtn').classList.remove('hidden');
+        openModal('addAccountModal');
+      }
+
+      // Auto-fill Base URL & Model preset when changing AI Provider
+      document.getElementById('newAccountProvider').addEventListener('change', (e) => {
+        const preset = getProviderPreset(e.target.value);
+        document.getElementById('newAccountBaseUrl').value = preset.baseUrl || '';
+        document.getElementById('newAccountModel').value = preset.model || '';
+      });
+
+      // ==================== EVENT LISTENERS ====================
+      document.querySelectorAll('.bottom-nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopAiCollab();
+          state.activeTab = btn.dataset.tab;
+          renderAll();
+        });
+      });
+
+      document.getElementById('openMuseTalkBtn').addEventListener('click', () => { state.activeTab = 'musetalk'; renderAll(); });
+      document.getElementById('backFromMuseTalkBtn').addEventListener('click', () => { stopAiCollab(); state.activeTab = 'akun'; renderAll(); });
+      document.getElementById('toggleAiCollabBtn').addEventListener('click', () => {
+        if (aiCollabRunning) { stopAiCollab(); showToast('Obrolan AI dihentikan.', 'info'); }
+        else runAgentsSequence(state.accounts.slice(0, 4), state.activeRoomId);
+      });
+      document.getElementById('stopAiCollabInlineBtn').addEventListener('click', stopAiCollab);
+      document.getElementById('openBroadcastBtn').addEventListener('click', () => openModal('broadcastModal'));
+
+      // Floating Bar Controls
+      document.getElementById('toggleFloatingBarBtn').addEventListener('click', () => {
+        state.floatingVisible = !state.floatingVisible;
+        if (!state.floatingVisible) state.miniChatOpen = false;
+        renderAll();
+        showToast(state.floatingVisible ? 'Floating Bar aktif!' : 'Floating Bar disembunyikan.', 'info');
+      });
+      document.getElementById('toggleMiniChatBtn').addEventListener('click', () => { state.miniChatOpen = !state.miniChatOpen; renderFloatingWidget(); });
+      document.getElementById('closeMiniChatBtn').addEventListener('click', () => { state.miniChatOpen = false; renderFloatingWidget(); });
+      document.getElementById('closeFloatingBarBtn').addEventListener('click', () => { state.floatingVisible = false; state.miniChatOpen = false; renderFloatingWidget(); });
+
+      document.getElementById('miniChatForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('miniChatInput');
+        const txt = inp.value.trim();
+        if (!txt) return;
+        inp.value = '';
+        handleUserMessageSubmit(txt, state.activeRoomId);
+      });
+
+      document.getElementById('openNotifBtn').addEventListener('click', () => {
+        const pending = state.approvals.filter((a) => a.status === 'pending');
+        document.getElementById('notifList').innerHTML = [
+          ...pending.map((p) => `<div class="p-3 rounded-2xl bg-rose-500/15 border border-rose-400/30 text-xs text-rose-100">🔒 Kartu izin dari <strong>@${esc(p.slot)}</strong> menunggu persetujuan.</div>`),
+          `<div class="p-3 rounded-2xl bg-teal-500/15 border border-teal-400/30 text-xs text-teal-100">🤖 Gemini, ChatGPT, Claude &amp; Muse siap ngobrol di <strong>Muse Talk</strong>.</div>`,
+          `<div class="p-3 rounded-2xl bg-white/10 border border-white/15 text-xs text-slate-200">📦 Skill <strong>Hook-Script-Shorts v1.4</strong> tersedia di Divisi Konten.</div>`
+        ].join('');
+        openModal('notifModal');
+      });
+
+      document.getElementById('monitorSubStatsBtn').addEventListener('click', () => { state.monitorSub = 'stats'; renderAll(); });
+      document.getElementById('monitorSubStokBtn').addEventListener('click', () => { state.monitorSub = 'stok'; renderAll(); });
+      document.getElementById('sesiSubApproveBtn').addEventListener('click', () => { state.sesiSub = 'approve'; renderAll(); });
+      document.getElementById('sesiSubSkillBtn').addEventListener('click', () => { state.sesiSub = 'skill'; renderAll(); });
+      document.getElementById('jumpStokBtn').addEventListener('click', () => { stopAiCollab(); state.activeTab = 'monitor'; state.monitorSub = 'stok'; renderAll(); });
+
+      document.getElementById('openPollModalBtn').addEventListener('click', () => openModal('pollModal'));
+      document.getElementById('openApprovalModalBtn').addEventListener('click', () => openModal('approvalModal'));
+      document.getElementById('openSkillModalBtn').addEventListener('click', () => openModal('skillModal'));
+      document.getElementById('openSkillModalBtn2').addEventListener('click', () => openModal('skillModal'));
+      document.getElementById('openAddStokModalBtn').addEventListener('click', () => openModal('stokModal'));
+
+      document.getElementById('mtQuickSimBtn').addEventListener('click', () => {
+        const slot = state.accounts[0]?.handle || 'Muse1';
+        const pick = Math.random() > 0.5
+          ? { slot, category: 'riset_web', detail: 'Ingin membuka halaman web untuk mengumpulkan data tren.' }
+          : { slot, category: 'otp', detail: 'Meminta verifikasi kode OTP 6 digit (Pagar Keras).' };
+        createApprovalRequest(pick);
+      });
+
+      // Chat @mention
+      const chatInput = document.getElementById('chatInput');
+      const mentionDropdown = document.getElementById('mentionDropdown');
+      const mentionOptions = document.getElementById('mentionOptions');
+
+      chatInput.addEventListener('input', () => {
+        const match = chatInput.value.match(/@([A-Za-z0-9_-]*)$/);
+        if (match) {
+          const q = match[1].toLowerCase();
+          const hits = getAllMembers().filter((m) => m.handle.toLowerCase().includes(q));
+          if (hits.length > 0) {
+            mentionOptions.innerHTML = hits
+              .map((m) => `<button type="button" data-mention="${m.handle}" class="mention-pick w-full text-left px-3 py-2 text-xs hover:bg-white/10 font-bold ${m.color}">@${m.handle} <span class="text-[10px] text-slate-400 font-normal">(${m.provider})</span></button>`)
+              .join('');
+            mentionDropdown.classList.remove('hidden');
+            return;
+          }
+        }
+        mentionDropdown.classList.add('hidden');
+      });
+
+      mentionOptions.addEventListener('click', (e) => {
+        const btn = e.target.closest('.mention-pick');
+        if (!btn) return;
+        chatInput.value = chatInput.value.replace(/@([A-Za-z0-9_-]*)$/, `@${btn.dataset.mention} `);
+        mentionDropdown.classList.add('hidden');
+        chatInput.focus();
+      });
+
+      document.getElementById('chatForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = chatInput.value.trim();
+        if (!text) return;
+        chatInput.value = '';
+        mentionDropdown.classList.add('hidden');
+        handleUserMessageSubmit(text, state.activeRoomId);
+      });
+
+      // Delegated Clicks
+      document.addEventListener('click', (e) => {
+        const closeBtn = e.target.closest('[data-close-modal]');
+        if (closeBtn) { closeModal(closeBtn.dataset.closeModal); return; }
+
+        if (e.target.closest('#openAddAccountCardBtn')) { openAccountModalForAdd(); return; }
+
+        const editAcc = e.target.closest('.edit-acc-btn');
+        if (editAcc) { openAccountModalForEdit(editAcc.dataset.editAcc); return; }
+
+        const floatSlot = e.target.closest('.float-slot-btn');
+        if (floatSlot) {
+          state.miniChatOpen = true;
+          renderFloatingWidget();
+          const inp = document.getElementById('miniChatInput');
+          inp.value = `@${floatSlot.dataset.floatMention} `;
+          inp.focus();
+          return;
+        }
+
+        const roomBtn = e.target.closest('.room-pill-btn');
+        if (roomBtn) { stopAiCollab(); state.activeRoomId = roomBtn.dataset.roomId; renderAll(); return; }
+
+        const voteBtn = e.target.closest('.vote-btn');
+        if (voteBtn) {
+          const msg = state.messages.find((m) => m.id === voteBtn.dataset.voteMsg);
+          if (!msg || !msg.poll) return;
+          msg.poll.options.forEach((o) => {
+            o.votes = o.votes.filter((v) => v !== 'Admin');
+            if (o.id === voteBtn.dataset.voteOpt) o.votes.push('Admin');
+          });
+          showToast('Suara polling disimpan.', 'success');
+          renderAll();
+          return;
+        }
+
+        const appBtn = e.target.closest('.approve-action-btn');
+        if (appBtn) {
+          const apr = state.approvals.find((a) => a.id === appBtn.dataset.approveId);
+          if (apr) { apr.status = 'approved'; apr.autoApproved = false; showToast('Diizinkan sekali.', 'success'); renderAll(); }
+          return;
+        }
+
+        const appAlwaysBtn = e.target.closest('.approve-always-btn');
+        if (appAlwaysBtn) {
+          const apr = state.approvals.find((a) => a.id === appAlwaysBtn.dataset.approveAlwaysId);
+          if (apr && !HARD_GUARDRAILS.includes(apr.category)) {
+            apr.status = 'approved';
+            apr.autoApproved = true;
+            state.autoApprove.master = true;
+            state.autoApprove.categories[apr.category] = true;
+            const acc = state.accounts.find((a) => a.handle === apr.slot);
+            if (acc) acc.autoApprove = true;
+            showToast('Disetujui & disimpan ke Izin Selalu!', 'success');
+            renderAll();
+          }
+          return;
+        }
+
+        const rejBtn = e.target.closest('.reject-action-btn');
+        if (rejBtn) {
+          const apr = state.approvals.find((a) => a.id === rejBtn.dataset.rejectId);
+          if (apr) { apr.status = 'rejected'; showToast('Izin ditolak.', 'warn'); renderAll(); }
+          return;
+        }
+
+        const dlSkill = e.target.closest('.download-skill-btn');
+        if (dlSkill) {
+          const sk = state.skills.find((s) => s.id === dlSkill.dataset.downloadSkill);
+          if (sk) {
+            sk.downloads += 1;
+            downloadFile(`${sk.name}-${sk.version}.md`, sk.content, 'text/markdown');
+            showToast(`Skill ${sk.name} diunduh.`, 'success');
+            renderAll();
+          }
+          return;
+        }
+
+        const moveStok = e.target.closest('.move-stok-btn');
+        if (moveStok) {
+          const item = state.stok.find((s) => s.id === moveStok.dataset.moveStok);
+          if (item) { item.stage = moveStok.dataset.targetStage; showToast('Status konten diperbarui.', 'success'); renderAll(); }
+          return;
+        }
+
+        const delStok = e.target.closest('.delete-stok-btn');
+        if (delStok) {
+          state.stok = state.stok.filter((s) => s.id !== delStok.dataset.deleteStok);
+          showToast('Item dihapus.', 'info');
+          renderAll();
+        }
+      });
+
+      // Forms
+      document.getElementById('broadcastForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('broadcastTitle').value.trim();
+        const checkedHandles = Array.from(document.querySelectorAll('.broadcast-acc-check:checked')).map((c) => c.value);
+        const text = document.getElementById('broadcastText').value.trim();
+        const autoDiscuss = document.getElementById('broadcastAutoDiscuss').checked;
+        if (!checkedHandles.length || !text) { showToast('Pilih minimal 1 akun & isi perintah.', 'warn'); return; }
+
+        const header = title ? `[KOMANDO: ${title}]` : '[KOMANDO BROADCAST]';
+        state.messages.push({
+          id: 'm-' + Date.now(),
+          roomId: 'tim-utama',
+          sender: 'Admin',
+          time: nowTime(),
+          type: 'text',
+          text: `${header} ${checkedHandles.map((h) => '@' + h).join(' ')}\n${text}`
+        });
+        state.accounts.forEach((a) => { if (checkedHandles.includes(a.handle)) a.lastActive = nowTime().replace(':', '.'); });
+        state.stats7Days.messages[6] += 1;
+        document.getElementById('broadcastForm').reset();
+        document.getElementById('broadcastAutoDiscuss').checked = true;
+        closeModal('broadcastModal');
+        state.activeTab = 'musetalk';
+        state.activeRoomId = 'tim-utama';
+        renderAll();
+        showToast(`Terkirim live ke ${checkedHandles.length} AI!`, 'success');
+        if (autoDiscuss) {
+          const targets = state.accounts.filter((a) => checkedHandles.includes(a.handle));
+          runAgentsSequence(targets, 'tim-utama');
+        }
+      });
+
+      document.getElementById('addAccountForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('editAccountId').value;
+        const name = document.getElementById('newAccountName').value.trim();
+        const provider = document.getElementById('newAccountProvider').value;
+        const division = document.getElementById('newAccountDiv').value;
+        const tokenPct = Number(document.getElementById('newAccountToken').value) || 0;
+        const baseUrl = document.getElementById('newAccountBaseUrl').value.trim();
+        const model = document.getElementById('newAccountModel').value.trim();
+        const apiKey = document.getElementById('newAccountApiKey').value.trim();
+        const persona = document.getElementById('newAccountPersona').value.trim();
+        const handle = name.replace(/[^A-Za-z0-9]/g, '') || 'AI' + (state.accounts.length + 1);
+
+        if (editId) {
+          const acc = state.accounts.find((a) => a.id === editId);
+          if (acc) {
+            acc.name = name;
+            acc.provider = provider;
+            acc.division = division;
+            acc.tokenPct = tokenPct;
+            acc.baseUrl = baseUrl;
+            acc.model = model;
+            acc.apiKey = apiKey;
+            acc.persona = persona;
+            showToast(`${name} diperbarui.`, 'success');
+          }
+        } else {
+          state.accounts.push({
+            id: 'acc-' + Date.now(),
+            handle,
+            name,
+            provider,
+            division,
+            lastActive: nowTime().replace(':', '.'),
+            tokenPct,
+            autoApprove: true,
+            baseUrl,
+            model,
+            apiKey,
+            persona,
+            proxy: { protocol: 'HTTP', host: '', port: '', active: false }
+          });
+          state.memberScores[handle] = 10;
+          showToast(`${name} (${provider}) ditambahkan.`, 'success');
+        }
+        closeModal('addAccountModal');
+        renderAll();
+      });
+
+      document.getElementById('deleteAccountInModalBtn').addEventListener('click', () => {
+        const editId = document.getElementById('editAccountId').value;
+        if (state.accounts.length <= 1) { showToast('Minimal harus ada 1 akun aktif.', 'warn'); return; }
+        state.accounts = state.accounts.filter((a) => a.id !== editId);
+        closeModal('addAccountModal');
+        showToast('Akun dihapus.', 'info');
+        renderAll();
+      });
+
+      document.getElementById('pollForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = document.getElementById('pollQuestion').value.trim();
+        const opts = document.getElementById('pollOptionsInput').value.split('\n').map((s) => s.trim()).filter(Boolean);
+        if (opts.length < 2) { showToast('Minimal 2 pilihan polling.', 'warn'); return; }
+        state.messages.push({ id: 'm-' + Date.now(), roomId: state.activeRoomId, sender: 'Admin', time: nowTime(), type: 'poll', poll: { id: 'poll-' + Date.now(), question: q, options: opts.map((t, i) => ({ id: 'o' + i, text: t, votes: [] })) } });
+        document.getElementById('pollForm').reset();
+        closeModal('pollModal');
+        showToast('Polling dikirim!', 'success');
+        renderAll();
+      });
+
+      document.getElementById('approvalForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        createApprovalRequest({
+          slot: document.getElementById('approvalSlotSelect').value,
+          category: document.getElementById('approvalCategorySelect').value,
+          detail: document.getElementById('approvalDetailInput').value.trim(),
+          roomId: state.activeRoomId
+        });
+        document.getElementById('approvalForm').reset();
+        closeModal('approvalModal');
+      });
+
+      document.getElementById('skillForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('skillNameInput').value.trim();
+        const version = document.getElementById('skillVersionInput').value.trim();
+        const targetRoomId = document.getElementById('skillTargetRoom').value;
+        const content = document.getElementById('skillContentInput').value.trim();
+        const room = state.rooms.find((r) => r.id === targetRoomId) || state.rooms[0];
+        const id = 'sk-' + Date.now();
+        state.skills.unshift({ id, name, version, sender: 'Admin', targetRoom: room.name, downloads: 0, content });
+        state.messages.push({ id: 'm-' + Date.now(), roomId: room.id, sender: 'Admin', time: nowTime(), type: 'skill', skillId: id });
+        document.getElementById('skillForm').reset();
+        closeModal('skillModal');
+        showToast(`Skill ${name} dikirim!`, 'success');
+        renderAll();
+      });
+
+      document.getElementById('stokForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.stok.unshift({
+          id: 'st-' + Date.now(),
+          title: document.getElementById('stokTitleInput').value.trim(),
+          division: document.getElementById('stokDivisionInput').value,
+          assignee: document.getElementById('stokAssigneeInput').value,
+          platform: document.getElementById('stokPlatformInput').value.trim() || 'Shorts 9:16',
+          stage: 'menunggu_acc'
+        });
+        document.getElementById('stokForm').reset();
+        closeModal('stokModal');
+        showToast('Ditambahkan ke Menunggu ACC.', 'success');
+        renderAll();
+      });
+
+      document.getElementById('masterAutoApproveToggle').addEventListener('change', (e) => { state.autoApprove.master = e.target.checked; renderAll(); });
+      document.getElementById('autoCategoryList').addEventListener('change', (e) => {
+        const el = e.target.closest('.auto-cat-toggle');
+        if (el) { state.autoApprove.categories[el.dataset.autoCat] = el.checked; renderAll(); }
+      });
+      document.getElementById('autoSlotList').addEventListener('change', (e) => {
+        const el = e.target.closest('.auto-slot-toggle');
+        if (el) {
+          const acc = state.accounts.find((a) => a.id === el.dataset.autoSlot);
+          if (acc) acc.autoApprove = el.checked;
+          renderAll();
+        }
+      });
+
+      document.getElementById('testSafeApprovalBtn').addEventListener('click', () => {
+        createApprovalRequest({ slot: state.accounts[0]?.handle || 'Muse1', category: 'riset_web', detail: 'Ingin membuka halaman web untuk riset referensi konten.', roomId: 'div-riset' });
+      });
+      document.getElementById('testSensitiveApprovalBtn').addEventListener('click', () => {
+        createApprovalRequest({ slot: state.accounts[0]?.handle || 'Muse1', category: 'pembayaran', detail: 'Pembayaran layanan cloud Rp150.000 — ditahan Pagar Keras.', roomId: 'tim-utama' });
+      });
+
+      document.getElementById('stokFilterDivision').addEventListener('change', renderMonitorTab);
+      document.getElementById('skillSearchInput').addEventListener('input', renderSesiTab);
+
+      document.getElementById('vpnConfInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        state.vpnConfigName = file.name;
+        renderPengaturanTab();
+        saveState();
+        showToast(`Profil VPN ${file.name} dimuat.`, 'success');
+      });
+
+      document.getElementById('proxyModeGlobalBtn').addEventListener('click', () => { state.proxy.mode = 'global'; renderAll(); });
+      document.getElementById('proxyModePerSlotBtn').addEventListener('click', () => { state.proxy.mode = 'per_slot'; renderAll(); });
+      document.getElementById('saveGlobalProxyBtn').addEventListener('click', () => {
+        state.proxy.global = {
+          protocol: document.getElementById('globalProxyProtocol').value,
+          host: document.getElementById('globalProxyHost').value.trim(),
+          port: document.getElementById('globalProxyPort').value.trim()
+        };
+        saveState();
+        showToast('Proxy global disimpan.', 'success');
+      });
+
+      document.getElementById('perSlotProxyPanel').addEventListener('change', (e) => {
+        const t = e.target;
+        const id = t.dataset.slotProxyActive || t.dataset.slotProxyProto || t.dataset.slotProxyHost || t.dataset.slotProxyPort;
+        const acc = state.accounts.find((a) => a.id === id);
+        if (!acc) return;
+        if (t.dataset.slotProxyActive) acc.proxy.active = t.checked;
+        if (t.dataset.slotProxyProto) acc.proxy.protocol = t.value;
+        if (t.dataset.slotProxyHost) acc.proxy.host = t.value.trim();
+        if (t.dataset.slotProxyPort) acc.proxy.port = t.value.trim();
+        saveState();
+      });
+
+      document.getElementById('checkIpBtn').addEventListener('click', checkPublicIp);
+      document.getElementById('checkUpdateBtn').addEventListener('click', () => {
+        document.getElementById('updateStatusBox').innerHTML = `<span class="text-teal-300 font-semibold">✓ Versi terbaru (v1.3.0-together) sudah terpasang.</span> Dicek ${nowTime()}.`;
+        showToast('Aplikasi sudah di versi terbaru.', 'success');
+      });
+      document.getElementById('exportProxyConfigBtn').addEventListener('click', () => {
+        downloadFile('musehub-proxy-config.json', JSON.stringify({ mode: state.proxy.mode, vpnConfig: state.vpnConfigName, global: state.proxy.global, perAccount: state.accounts.map((a) => ({ name: a.name, provider: a.provider, proxy: a.proxy })) }, null, 2), 'application/json');
+        showToast('Config proxy diekspor.', 'success');
+      });
+      document.getElementById('exportStateBtn').addEventListener('click', () => {
+        const safeExport = JSON.parse(JSON.stringify(state));
+        safeExport.accounts.forEach((a) => { if (a.apiKey) a.apiKey = '***REDACTED***'; });
+        downloadFile('musehub-backup.json', JSON.stringify(safeExport, null, 2), 'application/json');
+        showToast('Backup workspace diunduh (API key disamarkan).', 'success');
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

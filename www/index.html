@@ -555,6 +555,17 @@
 
       <div id="roomPills" class="h-scroll"></div>
 
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:14px;background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.3)">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0">
+          <span id="mtRailagentDot" class="status-dot" style="background:#64748b"></span>
+          <span id="mtRailagentStatus" style="font-size:11px;color:#ddd6fe;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Railagent MCP: Belum diatur</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0">
+          <button type="button" id="mtPollInboxBtn" class="chip-btn chip-teal" style="padding:4px 10px;font-size:11px">Cek Inbox</button>
+          <button type="button" id="mtConfigRailagentBtn" class="chip-btn" style="padding:4px 10px;font-size:11px">Atur</button>
+        </div>
+      </div>
+
       <div class="h-scroll">
         <button id="openPollModalBtn" class="chip-btn">Polling</button>
         <button id="openApprovalModalBtn" class="chip-btn">Kartu Izin</button>
@@ -702,8 +713,63 @@
     <!-- ==================== TAB 4: PENGATURAN ==================== -->
     <section id="tab-pengaturan" class="tab-section hidden stack-md">
       <div>
-        <h2 class="sec-title">Pengaturan Jaringan &amp; Aplikasi</h2>
-        <p class="sec-sub">VPN WireGuard (.conf), Proxy manual per akun, Cek IP &amp; Update</p>
+        <h2 class="sec-title">Pengaturan Bridge, Jaringan &amp; Aplikasi</h2>
+        <p class="sec-sub">Railagent MCP Bridge, VPN WireGuard (.conf), Proxy manual &amp; Update</p>
+      </div>
+
+      <!-- RAILAGENT MCP BRIDGE -->
+      <div class="glass-card stack-sm" style="border-color:rgba(139,92,246,0.38)">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
+          <div>
+            <h3 style="font-size:14px;font-weight:800;color:#fff">Railagent MCP Bridge (Dua Arah)</h3>
+            <p style="font-size:11px;color:#94a3b8">Streamable HTTP JSON-RPC untuk kirim/terima pesan @nama &amp; @semua</p>
+          </div>
+          <span id="railagentConnBadge" class="mini-tag" style="background:rgba(100,116,139,0.25);color:#cbd5e1">Offline</span>
+        </div>
+
+        <div class="stack-sm">
+          <div>
+            <label class="field-label">Server MCP URL</label>
+            <input id="railagentUrlInput" type="url" class="field-input" value="https://railagent.io/mcp" placeholder="https://railagent.io/mcp" />
+          </div>
+          <div>
+            <label class="field-label">Token Pengirim Utama (Bearer <code style="color:#c4b5fd">amsg_...</code> — disimpan lokal di HP saja)</label>
+            <div style="display:flex;gap:6px">
+              <input id="railagentTokenInput" type="password" class="field-input" placeholder="amsg_..." autocomplete="off" />
+              <button type="button" id="toggleRailagentTokenVisBtn" class="chip-btn" style="flex-shrink:0">Lihat</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <label class="toggle-row" style="padding:8px 10px">
+            <span style="font-size:11px">Polling Inbox</span>
+            <input id="railagentPollToggle" type="checkbox" style="width:16px;height:16px;accent-color:#2dd4bf" />
+          </label>
+          <select id="railagentPollIntervalSelect" class="field-select" style="padding:7px 10px;font-size:12px">
+            <option value="5">Tiap 5 detik</option>
+            <option value="10" selected>Tiap 10 detik</option>
+            <option value="20">Tiap 20 detik</option>
+            <option value="30">Tiap 30 detik</option>
+          </select>
+        </div>
+
+        <label class="toggle-row" style="padding:8px 10px">
+          <span style="font-size:11px">Auto <code>ack_messages</code> sesudah balasan tampil di Muse Talk</span>
+          <input id="railagentAutoAckToggle" type="checkbox" checked style="width:16px;height:16px;accent-color:#a78bfa" />
+        </label>
+
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          <button type="button" id="saveRailagentBtn" class="btn-pill btn-white" style="padding:7px 14px;font-size:12px">Simpan</button>
+          <button type="button" id="testRailagentBtn" class="btn-pill btn-violet" style="padding:7px 14px;font-size:12px">Tes whoami &amp; tools/list</button>
+          <button type="button" id="manualPollRailagentBtn" class="btn-pill chip-teal" style="padding:7px 12px;font-size:12px">Cek Inbox</button>
+          <button type="button" id="loadRailagentTeamBtn" class="chip-btn" style="padding:7px 12px;font-size:11px">+ Muat 5 Agen Railagent</button>
+        </div>
+
+        <div id="railagentDebugBox" style="padding:10px 12px;border-radius:12px;background:rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.08);font-size:11px;color:#cbd5e1;font-family:monospace;line-height:1.45;word-break:break-word">
+          Status: Belum diuji. Tempel token amsg_... lalu tekan "Tes whoami &amp; tools/list".
+        </div>
+        <p style="font-size:10px;color:#94a3b8;line-height:1.4">Keamanan: Token hanya tersimpan di penyimpanan lokal perangkat (tidak pernah tertanam di kode/GitHub). Token per agen juga bisa diisi di edit kartu masing-masing akun.</p>
       </div>
 
       <div class="glass-card stack-sm">
@@ -928,6 +994,16 @@
           <label class="field-label">URL Login Web (untuk tab Browser)</label>
           <input id="newAccountWebUrl" type="url" class="field-input" placeholder="https://ai.meta.com/muse/" />
         </div>
+        <div class="grid-2" style="grid-template-columns:1fr 1fr;gap:8px">
+          <div>
+            <label class="field-label">Handle Railagent (opsional)</label>
+            <input id="newAccountRailHandle" type="text" class="field-input" placeholder="muse-johan / bejo-johan" />
+          </div>
+          <div>
+            <label class="field-label">Token Railagent Agen (amsg_...)</label>
+            <input id="newAccountRailToken" type="password" class="field-input" placeholder="amsg_... (opsional)" autocomplete="off" />
+          </div>
+        </div>
         <div>
           <label class="field-label">Peran / Persona di Grup</label>
           <input id="newAccountPersona" type="text" class="field-input" placeholder="Riset hook viral & caption singkat" />
@@ -1088,6 +1164,20 @@
         activeRoomId: 'tim-utama',
         activeBrowserAccId: 'acc-1',
         browserUrl: 'https://ai.meta.com/muse/',
+        railagent: {
+          serverUrl: 'https://railagent.io/mcp',
+          token: '',
+          whoamiHandle: '',
+          whoamiRaw: '',
+          pollEnabled: false,
+          pollIntervalSec: 10,
+          autoAck: true,
+          connected: false,
+          lastSync: '',
+          sessionId: '',
+          toolSchemas: {},
+          seenIds: []
+        },
         floatingVisible: false,
         miniChatOpen: false,
         vpnConfigName: '',
@@ -1298,16 +1388,332 @@
         step();
       }
 
-      function handleUserMessageSubmit(text, roomId) {
+      // ==================== RAILAGENT MCP CLIENT ====================
+      let railagentPollTimer = null;
+      let mcpReqSeq = 1;
+
+      function ensureRailagentState() {
+        if (!state.railagent) {
+          state.railagent = {
+            serverUrl: 'https://railagent.io/mcp', token: '', whoamiHandle: '', whoamiRaw: '',
+            pollEnabled: false, pollIntervalSec: 10, autoAck: true, connected: false,
+            lastSync: '', sessionId: '', toolSchemas: {}, seenIds: []
+          };
+        }
+        if (!Array.isArray(state.railagent.seenIds)) state.railagent.seenIds = [];
+        if (!state.railagent.toolSchemas) state.railagent.toolSchemas = {};
+        return state.railagent;
+      }
+
+      function parseMcpBody(text) {
+        const trimmed = (text || '').trim();
+        if (!trimmed) return null;
+        try { return JSON.parse(trimmed); } catch (e) {}
+        // Streamable HTTP SSE format: lines starting with "data: "
+        const lines = trimmed.split(/\r?\n/);
+        let lastJson = null;
+        for (const line of lines) {
+          if (line.startsWith('data:')) {
+            const payload = line.slice(5).trim();
+            if (!payload || payload === '[DONE]') continue;
+            try { lastJson = JSON.parse(payload); } catch (e) {}
+          }
+        }
+        return lastJson;
+      }
+
+      async function mcpHttpPost(url, headers, bodyObj) {
+        // Prefer CapacitorHttp native bridge on Android APK to avoid WebView CORS
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp && typeof window.Capacitor.Plugins.CapacitorHttp.post === 'function') {
+          const res = await window.Capacitor.Plugins.CapacitorHttp.post({
+            url,
+            headers,
+            data: bodyObj
+          });
+          const resHeaders = res.headers || {};
+          const sid = resHeaders['mcp-session-id'] || resHeaders['Mcp-Session-Id'] || '';
+          const rawText = typeof res.data === 'string' ? res.data : JSON.stringify(res.data);
+          return { ok: res.status >= 200 && res.status < 300, status: res.status, sessionId: sid, json: parseMcpBody(rawText), rawText };
+        }
+        const res = await fetch(url, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(bodyObj)
+        });
+        const sid = res.headers.get('mcp-session-id') || res.headers.get('Mcp-Session-Id') || '';
+        const rawText = await res.text();
+        return { ok: res.ok, status: res.status, sessionId: sid, json: parseMcpBody(rawText), rawText };
+      }
+
+      async function mcpRpcCall(method, params, tokenOverride) {
+        const ra = ensureRailagentState();
+        const url = (ra.serverUrl || 'https://railagent.io/mcp').trim();
+        const token = (tokenOverride || ra.token || '').trim();
+        if (!token) throw new Error('Token Railagent (amsg_...) belum diisi.');
+        const headers = {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json, text/event-stream',
+          'Authorization': `Bearer ${token}`
+        };
+        if (ra.sessionId && !tokenOverride) headers['Mcp-Session-Id'] = ra.sessionId;
+        const payload = { jsonrpc: '2.0', id: mcpReqSeq++, method, params: params || {} };
+        const res = await mcpHttpPost(url, headers, payload);
+        if (res.sessionId && !tokenOverride) ra.sessionId = res.sessionId;
+        if (!res.ok) throw new Error(`HTTP ${res.status}: ${(res.rawText || '').slice(0, 140)}`);
+        if (!res.json) throw new Error('Respons server MCP kosong atau bukan JSON-RPC.');
+        if (res.json.error) throw new Error(res.json.error.message || JSON.stringify(res.json.error));
+        return res.json.result;
+      }
+
+      function extractToolTextData(result) {
+        if (!result) return null;
+        if (result.structuredContent) return result.structuredContent;
+        if (Array.isArray(result.content)) {
+          const textPart = result.content.find((c) => c && c.type === 'text' && c.text);
+          if (textPart) {
+            try { return JSON.parse(textPart.text); } catch (e) { return textPart.text; }
+          }
+        }
+        return result;
+      }
+
+      function pickSchemaKey(schema, candidates, fallback) {
+        const props = schema && schema.properties ? Object.keys(schema.properties) : [];
+        for (const c of candidates) {
+          if (props.includes(c)) return c;
+        }
+        return fallback;
+      }
+
+      async function testRailagentConnection() {
+        const ra = ensureRailagentState();
+        const dbg = document.getElementById('railagentDebugBox');
+        if (dbg) dbg.textContent = 'Menghubungkan ke ' + ra.serverUrl + ' ...';
+        try {
+          ra.sessionId = '';
+          try {
+            await mcpRpcCall('initialize', {
+              protocolVersion: '2024-11-05',
+              capabilities: {},
+              clientInfo: { name: 'MuseHub', version: '1.6.0' }
+            });
+          } catch (initErr) {
+            // Some stateless MCP servers accept direct tools/list without initialize
+          }
+
+          const toolsRes = await mcpRpcCall('tools/list', {});
+          const tools = Array.isArray(toolsRes && toolsRes.tools) ? toolsRes.tools : [];
+          ra.toolSchemas = {};
+          tools.forEach((t) => { if (t && t.name) ra.toolSchemas[t.name] = t.inputSchema || {}; });
+
+          let whoamiData = null;
+          if (ra.toolSchemas.whoami || tools.length === 0) {
+            const whoRes = await mcpRpcCall('tools/call', { name: 'whoami', arguments: {} });
+            whoamiData = extractToolTextData(whoRes);
+          }
+
+          const handle = (whoamiData && typeof whoamiData === 'object')
+            ? (whoamiData.handle || whoamiData.agent || whoamiData.username || whoamiData.name || whoamiData.id || '')
+            : (typeof whoamiData === 'string' ? whoamiData.slice(0, 40) : '');
+
+          ra.whoamiHandle = handle;
+          ra.whoamiRaw = typeof whoamiData === 'string' ? whoamiData : JSON.stringify(whoamiData || {});
+          ra.connected = true;
+          ra.lastSync = nowTime();
+          saveState();
+          renderAll();
+
+          const toolNames = Object.keys(ra.toolSchemas);
+          const sendProps = ra.toolSchemas.send_message && ra.toolSchemas.send_message.properties
+            ? Object.keys(ra.toolSchemas.send_message.properties).join(', ')
+            : 'default';
+          if (dbg) {
+            dbg.textContent = `Terhubung! whoami: ${handle || ra.whoamiRaw || 'OK'} | Tools (${toolNames.length}): ${toolNames.join(', ')} | send_message args: [${sendProps}]`;
+          }
+          showToast(`Railagent terhubung${handle ? ' sebagai @' + handle : ''}!`, 'success');
+        } catch (err) {
+          ra.connected = false;
+          saveState();
+          renderAll();
+          if (dbg) dbg.textContent = `Gagal terhubung: ${err.message}`;
+          showToast('Gagal koneksi Railagent: ' + err.message, 'warn');
+        }
+      }
+
+      async function sendRailagentMessage(targetHandle, messageText, senderTokenOverride) {
+        const ra = ensureRailagentState();
+        const schema = ra.toolSchemas.send_message || {};
+        const toKey = pickSchemaKey(schema, ['to', 'recipient', 'target', 'handle', 'agent', 'receiver', 'to_handle', 'recipient_handle'], 'to');
+        const bodyKey = pickSchemaKey(schema, ['message', 'content', 'body', 'text', 'payload'], 'content');
+        const args = { [toKey]: targetHandle, [bodyKey]: messageText };
+        const props = schema.properties ? Object.keys(schema.properties) : [];
+        if (props.includes('subject') && !args.subject) args.subject = 'MuseHub Talk';
+        const res = await mcpRpcCall('tools/call', { name: 'send_message', arguments: args }, senderTokenOverride);
+        return extractToolTextData(res);
+      }
+
+      async function ackRailagentMessages(ids, tokenOverride) {
+        if (!ids || !ids.length) return;
+        const ra = ensureRailagentState();
+        const schema = ra.toolSchemas.ack_messages || {};
+        const props = schema.properties ? Object.keys(schema.properties) : [];
+        if (props.includes('message_id') || props.includes('id')) {
+          const singleKey = props.includes('message_id') ? 'message_id' : 'id';
+          for (const id of ids) {
+            await mcpRpcCall('tools/call', { name: 'ack_messages', arguments: { [singleKey]: id } }, tokenOverride);
+          }
+          return;
+        }
+        const arrKey = pickSchemaKey(schema, ['message_ids', 'ids', 'messageIds', 'msg_ids'], 'message_ids');
+        await mcpRpcCall('tools/call', { name: 'ack_messages', arguments: { [arrKey]: ids } }, tokenOverride);
+      }
+
+      async function pollRailagentInbox(silent) {
+        const ra = ensureRailagentState();
+        if (!ra.token || !ra.token.trim()) {
+          if (!silent) showToast('Isi Token Railagent (amsg_...) di tab Pengaturan dulu.', 'warn');
+          return;
+        }
+        try {
+          const res = await mcpRpcCall('tools/call', { name: 'check_inbox', arguments: {} });
+          const data = extractToolTextData(res);
+          let items = [];
+          if (Array.isArray(data)) items = data;
+          else if (data && Array.isArray(data.messages)) items = data.messages;
+          else if (data && Array.isArray(data.inbox)) items = data.inbox;
+          else if (data && Array.isArray(data.items)) items = data.items;
+
+          const ackIds = [];
+          let addedCount = 0;
+          for (const item of items) {
+            const msgId = String(item.id || item.message_id || item.msg_id || (item.from + ':' + (item.created_at || item.timestamp || Date.now())));
+            if (ra.seenIds.includes(msgId)) continue;
+            ra.seenIds.push(msgId);
+            if (ra.seenIds.length > 200) ra.seenIds = ra.seenIds.slice(-200);
+
+            const senderHandle = item.from || item.sender || item.sender_handle || item.agent || 'Railagent';
+            const body = item.content || item.message || item.body || item.text || JSON.stringify(item);
+            state.messages.push({
+              id: 'ra-' + msgId,
+              roomId: state.activeRoomId || 'tim-utama',
+              sender: senderHandle,
+              time: nowTime(),
+              type: 'text',
+              text: `[Railagent] ${body}`
+            });
+            state.stats7Days.messages[6] += 1;
+            state.memberScores[senderHandle] = (state.memberScores[senderHandle] || 0) + 3;
+            addedCount += 1;
+            if (item.id || item.message_id || item.msg_id) ackIds.push(item.id || item.message_id || item.msg_id);
+          }
+
+          if (ackIds.length > 0 && ra.autoAck) {
+            try { await ackRailagentMessages(ackIds); } catch (ackErr) {}
+          }
+
+          ra.connected = true;
+          ra.lastSync = nowTime();
+          saveState();
+          renderAll();
+
+          if (!silent) {
+            showToast(addedCount > 0 ? `${addedCount} balasan baru dari Railagent masuk!` : 'Inbox Railagent kosong (tidak ada pesan baru).', addedCount > 0 ? 'success' : 'info');
+          } else if (addedCount > 0) {
+            showToast(`${addedCount} pesan masuk dari Railagent.`, 'success');
+          }
+        } catch (err) {
+          if (!silent) showToast('Gagal cek inbox Railagent: ' + err.message, 'warn');
+        }
+      }
+
+      function syncRailagentPoller() {
+        if (railagentPollTimer) { clearInterval(railagentPollTimer); railagentPollTimer = null; }
+        const ra = ensureRailagentState();
+        if (ra.pollEnabled && ra.token && ra.token.trim()) {
+          const ms = Math.max(5, Number(ra.pollIntervalSec) || 10) * 1000;
+          railagentPollTimer = setInterval(() => { pollRailagentInbox(true); }, ms);
+        }
+      }
+
+      function loadDefaultRailagentTeam() {
+        const presetTeam = [
+          { handle: 'Adi', name: 'Adi (Muse)', provider: 'Muse', division: 'Divisi Konten', railagentHandle: 'muse-johan', persona: 'Agen utama Muse (muse-johan)' },
+          { handle: 'Bejo', name: 'Bejo', provider: 'Muse', division: 'Divisi Desain & Video', railagentHandle: 'bejo-johan', persona: 'Visual & Produksi (bejo-johan)' },
+          { handle: 'Antigravity1', name: 'Antigravity 1', provider: 'Custom', division: 'Divisi Riset & Data', railagentHandle: 'antigravity-johan', persona: 'Agen Antigravity 1 (antigravity-johan)' },
+          { handle: 'Antigravity2', name: 'Antigravity 2', provider: 'Custom', division: 'Divisi Riset & Data', railagentHandle: 'antigravity-johan2', persona: 'Agen Antigravity 2 (antigravity-johan2)' },
+          { handle: 'Boy', name: 'Boy', provider: 'Muse', division: 'Divisi Konten', railagentHandle: 'boy-johan', persona: 'Agen kolaborasi (boy-johan)' }
+        ];
+        let added = 0;
+        presetTeam.forEach((p, idx) => {
+          const exists = state.accounts.find((a) => (a.railagentHandle || '').toLowerCase() === p.railagentHandle.toLowerCase());
+          if (!exists) {
+            state.accounts.push({
+              id: 'acc-ra-' + Date.now() + '-' + idx,
+              handle: p.handle,
+              name: p.name,
+              provider: p.provider,
+              division: p.division,
+              lastActive: nowTime().replace(':', '.'),
+              tokenPct: 100,
+              autoApprove: true,
+              apiKey: '',
+              baseUrl: '',
+              model: 'railagent-mcp',
+              webUrl: p.provider === 'Muse' ? 'https://ai.meta.com/muse/' : '',
+              webConnected: false,
+              railagentHandle: p.railagentHandle,
+              railagentToken: '',
+              persona: p.persona,
+              proxy: { protocol: 'HTTP', host: '', port: '', active: false }
+            });
+            state.memberScores[p.handle] = state.memberScores[p.handle] || 10;
+            added += 1;
+          }
+        });
+        showToast(added > 0 ? `${added} agen Railagent ditambahkan ke daftar Akun.` : 'Semua 5 agen Railagent sudah ada di daftar Akun.', 'success');
+        renderAll();
+      }
+
+      async function handleUserMessageSubmit(text, roomId) {
         state.messages.push({ id: 'm-' + Date.now(), roomId, sender: 'Admin', time: nowTime(), type: 'text', text });
         state.stats7Days.messages[6] += 1;
         state.memberScores.Admin = (state.memberScores.Admin || 0) + 2;
         renderAll();
 
         const lower = text.toLowerCase();
-        if (lower.includes('@semua')) { runAgentsSequence(state.accounts.slice(0, 4), roomId); return; }
-        const tagged = state.accounts.filter((a) => lower.includes('@' + a.handle.toLowerCase()));
-        if (tagged.length > 0) runAgentsSequence(tagged, roomId);
+        const ra = ensureRailagentState();
+        const hasRailToken = !!(ra.token && ra.token.trim());
+        const isAll = lower.includes('@semua');
+
+        const matchedAccounts = isAll
+          ? state.accounts.slice()
+          : state.accounts.filter((a) => {
+              const h = (a.handle || '').toLowerCase();
+              const rh = (a.railagentHandle || '').toLowerCase();
+              const nm = (a.name || '').toLowerCase().split(' ')[0];
+              return (h && lower.includes('@' + h)) || (rh && lower.includes('@' + rh)) || (nm && lower.includes('@' + nm));
+            });
+
+        // 1) Forward to Railagent MCP for matched accounts that have railagentHandle
+        const railTargets = matchedAccounts.filter((a) => a.railagentHandle && a.railagentHandle.trim() && a.railagentHandle !== ra.whoamiHandle);
+        if (hasRailToken && railTargets.length > 0) {
+          const sentTo = [];
+          for (const target of railTargets) {
+            try {
+              await sendRailagentMessage(target.railagentHandle.trim(), text);
+              sentTo.push(target.railagentHandle.trim());
+            } catch (err) {
+              showToast(`Gagal kirim ke ${target.railagentHandle}: ${err.message}`, 'warn');
+            }
+          }
+          if (sentTo.length > 0) {
+            showToast(`Terkirim via Railagent ke: ${sentTo.join(', ')}`, 'success');
+          }
+        }
+
+        // 2) Run local/API agents for accounts not routed via live Railagent
+        const localTargets = (hasRailToken ? matchedAccounts.filter((a) => !a.railagentHandle) : matchedAccounts).slice(0, 4);
+        if (localTargets.length > 0) runAgentsSequence(localTargets, roomId);
       }
 
       // Renderers
@@ -1336,7 +1742,7 @@
               </div>
               <div class="tag-row">
                 <span class="mini-tag" style="background:${st.bg};color:${st.color}">${esc(acc.provider)}</span>
-                <span class="mini-tag" style="${hasKey ? 'background:rgba(16,185,129,0.2);color:#6ee7b7' : acc.webConnected ? 'background:rgba(45,212,191,0.2);color:#5eead4' : ''}">${hasKey ? 'API Key' : acc.webConnected ? 'Web Login' : 'Simulasi'}</span>
+                <span class="mini-tag" style="${acc.railagentHandle ? 'background:rgba(139,92,246,0.25);color:#ddd6fe' : hasKey ? 'background:rgba(16,185,129,0.2);color:#6ee7b7' : acc.webConnected ? 'background:rgba(45,212,191,0.2);color:#5eead4' : ''}">${acc.railagentHandle ? 'Rail: ' + esc(acc.railagentHandle) : hasKey ? 'API Key' : acc.webConnected ? 'Web Login' : 'Simulasi'}</span>
               </div>
               <div>
                 <div class="token-row"><span>Sisa token</span><span style="font-family:monospace;font-weight:700;color:#fff">${pct}%</span></div>
@@ -1363,6 +1769,16 @@
       }
 
       function renderMuseTalkTab() {
+        const ra = ensureRailagentState();
+        const dot = document.getElementById('mtRailagentDot');
+        const lbl = document.getElementById('mtRailagentStatus');
+        if (dot && lbl) {
+          const active = !!(ra.token && ra.token.trim());
+          dot.style.background = ra.connected ? '#2dd4bf' : active ? '#f59e0b' : '#64748b';
+          lbl.textContent = ra.connected
+            ? `Railagent MCP Aktif${ra.whoamiHandle ? ' (@' + ra.whoamiHandle + ')' : ''}${ra.pollEnabled ? ' • Auto ' + ra.pollIntervalSec + 'd' : ''}`
+            : active ? 'Railagent: Token tersimpan (belum dites)' : 'Railagent MCP: Belum diatur';
+        }
         const room = state.rooms.find((r) => r.id === state.activeRoomId) || state.rooms[0];
         document.getElementById('mtRoomTitle').textContent = `# ${room.name}`;
         document.getElementById('mtRoomDesc').textContent = room.desc;
@@ -1553,6 +1969,27 @@
       }
 
       function renderPengaturanTab() {
+        const ra = ensureRailagentState();
+        document.getElementById('railagentUrlInput').value = ra.serverUrl || 'https://railagent.io/mcp';
+        document.getElementById('railagentTokenInput').value = ra.token || '';
+        document.getElementById('railagentPollToggle').checked = !!ra.pollEnabled;
+        document.getElementById('railagentPollIntervalSelect').value = String(ra.pollIntervalSec || 10);
+        document.getElementById('railagentAutoAckToggle').checked = ra.autoAck !== false;
+        const badge = document.getElementById('railagentConnBadge');
+        if (ra.connected) {
+          badge.textContent = ra.whoamiHandle ? `Terhubung: @${ra.whoamiHandle}` : 'Terhubung';
+          badge.style.background = 'rgba(16,185,129,0.22)';
+          badge.style.color = '#6ee7b7';
+        } else if (ra.token) {
+          badge.textContent = 'Siap Tes';
+          badge.style.background = 'rgba(245,158,11,0.22)';
+          badge.style.color = '#fcd34d';
+        } else {
+          badge.textContent = 'Offline';
+          badge.style.background = 'rgba(100,116,139,0.25)';
+          badge.style.color = '#cbd5e1';
+        }
+
         const isGlobal = state.proxy.mode === 'global';
         document.getElementById('proxyModeGlobalBtn').classList.toggle('active', isGlobal);
         document.getElementById('proxyModePerSlotBtn').classList.toggle('active', !isGlobal);
@@ -1739,6 +2176,8 @@
         document.getElementById('newAccountModel').value = acc.model || '';
         document.getElementById('newAccountApiKey').value = acc.apiKey || '';
         document.getElementById('newAccountWebUrl').value = acc.webUrl || getProviderPreset(acc.provider).webUrl || '';
+        document.getElementById('newAccountRailHandle').value = acc.railagentHandle || '';
+        document.getElementById('newAccountRailToken').value = acc.railagentToken || '';
         document.getElementById('newAccountPersona').value = acc.persona || '';
         document.getElementById('deleteAccountInModalBtn').classList.remove('hidden');
         openModal('addAccountModal');
@@ -1948,18 +2387,53 @@
         const model = document.getElementById('newAccountModel').value.trim();
         const apiKey = document.getElementById('newAccountApiKey').value.trim();
         const webUrl = normalizeWebUrl(document.getElementById('newAccountWebUrl').value);
+        const railagentHandle = document.getElementById('newAccountRailHandle').value.trim();
+        const railagentToken = document.getElementById('newAccountRailToken').value.trim();
         const persona = document.getElementById('newAccountPersona').value.trim();
         const handle = name.replace(/[^A-Za-z0-9]/g, '') || 'AI' + (state.accounts.length + 1);
         if (editId) {
           const acc = state.accounts.find((a) => a.id === editId);
-          if (acc) { Object.assign(acc, { name, provider, division, tokenPct, baseUrl, model, apiKey, webUrl, persona }); showToast(`${name} diperbarui.`, 'success'); }
+          if (acc) { Object.assign(acc, { name, provider, division, tokenPct, baseUrl, model, apiKey, webUrl, railagentHandle, railagentToken, persona }); showToast(`${name} diperbarui.`, 'success'); }
         } else {
-          state.accounts.push({ id: 'acc-' + Date.now(), handle, name, provider, division, lastActive: nowTime().replace(':', '.'), tokenPct, autoApprove: true, baseUrl, model, apiKey, webUrl, webConnected: false, persona, proxy: { protocol: 'HTTP', host: '', port: '', active: false } });
+          state.accounts.push({ id: 'acc-' + Date.now(), handle, name, provider, division, lastActive: nowTime().replace(':', '.'), tokenPct, autoApprove: true, baseUrl, model, apiKey, webUrl, webConnected: false, railagentHandle, railagentToken, persona, proxy: { protocol: 'HTTP', host: '', port: '', active: false } });
           state.memberScores[handle] = 10;
           showToast(`${name} (${provider}) ditambahkan.`, 'success');
         }
         closeModal('addAccountModal'); renderAll();
       });
+
+      // Railagent MCP Bridge listeners
+      document.getElementById('toggleRailagentTokenVisBtn').addEventListener('click', () => {
+        const inp = document.getElementById('railagentTokenInput');
+        const btn = document.getElementById('toggleRailagentTokenVisBtn');
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        btn.textContent = show ? 'Sembunyi' : 'Lihat';
+      });
+      document.getElementById('saveRailagentBtn').addEventListener('click', () => {
+        const ra = ensureRailagentState();
+        ra.serverUrl = normalizeWebUrl(document.getElementById('railagentUrlInput').value) || 'https://railagent.io/mcp';
+        ra.token = document.getElementById('railagentTokenInput').value.trim();
+        ra.pollEnabled = document.getElementById('railagentPollToggle').checked;
+        ra.pollIntervalSec = Number(document.getElementById('railagentPollIntervalSelect').value) || 10;
+        ra.autoAck = document.getElementById('railagentAutoAckToggle').checked;
+        saveState();
+        syncRailagentPoller();
+        renderAll();
+        showToast('Pengaturan Railagent MCP disimpan lokal di perangkat.', 'success');
+      });
+      document.getElementById('testRailagentBtn').addEventListener('click', async () => {
+        const ra = ensureRailagentState();
+        ra.serverUrl = normalizeWebUrl(document.getElementById('railagentUrlInput').value) || 'https://railagent.io/mcp';
+        ra.token = document.getElementById('railagentTokenInput').value.trim();
+        saveState();
+        await testRailagentConnection();
+        syncRailagentPoller();
+      });
+      document.getElementById('manualPollRailagentBtn').addEventListener('click', () => pollRailagentInbox(false));
+      document.getElementById('mtPollInboxBtn').addEventListener('click', () => pollRailagentInbox(false));
+      document.getElementById('mtConfigRailagentBtn').addEventListener('click', () => { stopAiCollab(); state.activeTab = 'pengaturan'; renderAll(); });
+      document.getElementById('loadRailagentTeamBtn').addEventListener('click', loadDefaultRailagentTeam);
 
       // Browser Multi-Akun listeners
       document.getElementById('browserPresetsRow').querySelectorAll('[data-preset-url]').forEach((btn) => {
@@ -2094,6 +2568,7 @@
       });
 
       renderAll();
+      syncRailagentPoller();
     })();
   </script>
 </body>

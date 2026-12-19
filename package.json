@@ -1,0 +1,17 @@
+{
+  "name": "musehub-android",
+  "version": "1.3.0",
+  "description": "MuseHub Multi-AI & Team Workspace Android App (Capacitor)",
+  "private": true,
+  "scripts": {
+    "cap:sync": "npx cap sync android",
+    "cap:add": "npx cap add android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/cli": "^6.2.0"
+  }
+}

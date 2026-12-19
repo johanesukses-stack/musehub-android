@@ -1,0 +1,11 @@
+{
+  "appId": "com.musehub.workspace",
+  "appName": "MuseHub",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#090b12"
+  }
+}

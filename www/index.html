@@ -1263,7 +1263,7 @@
         return [
           { handle: 'semua', name: 'Semua AI & Tim', provider: 'Broadcast', color: '#5eead4' },
           { handle: 'Admin', name: 'Admin', provider: 'Owner', color: '#ffffff' },
-          ...state.accounts.map((a) => ({ handle: a.handle, name: a.name, provider: a.provider, color: getProviderPreset(a.provider).color }))
+          ...state.accounts.map((a) => ({ handle: a.handle, railagentHandle: a.railagentHandle || '', name: a.name, provider: a.provider, color: getProviderPreset(a.provider).color }))
         ];
       }
 
@@ -1591,15 +1591,38 @@
             ra.seenIds.push(msgId);
             if (ra.seenIds.length > 200) ra.seenIds = ra.seenIds.slice(-200);
 
-            const senderHandle = item.from || item.sender || item.sender_handle || item.agent || 'Railagent';
-            const body = item.content || item.message || item.body || item.text || JSON.stringify(item);
+            const rawFrom = String(item.from || item.sender || item.sender_handle || item.agent || 'Railagent').trim();
+            const matchedAcc = state.accounts.find((a) => (a.railagentHandle || '').toLowerCase() === rawFrom.toLowerCase());
+            const senderHandle = matchedAcc ? matchedAcc.handle : rawFrom;
+
+            let body = '';
+            if (Array.isArray(item.parts) && item.parts.length > 0) {
+              body = item.parts
+                .map((p) => (typeof p === 'string' ? p : (p && (p.text || p.content || p.value)) || ''))
+                .filter(Boolean)
+                .join('\n');
+            }
+            if (!body) {
+              body = item.content || item.message || item.body || item.text || '';
+            }
+            if (!body) {
+              body = typeof item === 'string' ? item : JSON.stringify(item);
+            }
+
+            let msgTime = nowTime();
+            if (item.created_at) {
+              const dt = new Date(item.created_at);
+              if (!isNaN(dt.getTime())) msgTime = dt.toTimeString().slice(0, 5);
+            }
+
             state.messages.push({
               id: 'ra-' + msgId,
               roomId: state.activeRoomId || 'tim-utama',
               sender: senderHandle,
-              time: nowTime(),
+              via: 'Railagent',
+              time: msgTime,
               type: 'text',
-              text: `[Railagent] ${body}`
+              text: body
             });
             state.stats7Days.messages[6] += 1;
             state.memberScores[senderHandle] = (state.memberScores[senderHandle] || 0) + 3;
@@ -1796,7 +1819,10 @@
 
         const members = getAllMembers();
         feed.innerHTML = msgs.map((msg) => {
-          const m = members.find((x) => x.handle === msg.sender) || members[1];
+          const foundM = members.find((x) => x.handle === msg.sender || (x.railagentHandle && x.railagentHandle.toLowerCase() === String(msg.sender || '').toLowerCase()));
+          const m = foundM
+            ? (msg.via === 'Railagent' ? { ...foundM, provider: `${foundM.provider} · Railagent` } : foundM)
+            : { handle: msg.sender || 'Railagent', name: msg.sender || 'Railagent', provider: msg.via || 'Railagent', color: '#a5b4fc' };
           const isMe = msg.sender === 'Admin';
           let body = '';
 

@@ -1,6 +1,6 @@
 {
   "name": "musehub-android",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "MuseHub Multi-AI & Team Workspace Android App (Capacitor)",
   "private": true,
   "scripts": {
